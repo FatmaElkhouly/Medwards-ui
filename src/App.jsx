@@ -1,0 +1,71 @@
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import Shell from './components/Shell.jsx';
+import Landing from './pages/Landing.jsx';
+import Notifications from './pages/Notifications.jsx';
+
+import RepHome from './pages/rep/Home.jsx';
+import CheckIn from './pages/rep/CheckIn.jsx';
+import NewReport from './pages/rep/NewReport.jsx';
+import RepReports from './pages/rep/Reports.jsx';
+import WeeklyPlan from './pages/rep/WeeklyPlan.jsx';
+import Territory from './pages/rep/Territory.jsx';
+import RepTasks from './pages/rep/Tasks.jsx';
+import RepProposals from './pages/rep/Proposals.jsx';
+import Commissions from './pages/rep/Commissions.jsx';
+import Performance from './pages/rep/Performance.jsx';
+import RepMore from './pages/rep/More.jsx';
+
+import Dashboard from './pages/coord/Dashboard.jsx';
+import RepPerformance from './pages/coord/RepPerformance.jsx';
+import CoordReports from './pages/coord/Reports.jsx';
+import Plans from './pages/coord/Plans.jsx';
+import Territories from './pages/coord/Territories.jsx';
+import Hospitals from './pages/coord/Hospitals.jsx';
+import CoordProposals from './pages/coord/Proposals.jsx';
+import CoordTasks from './pages/coord/Tasks.jsx';
+import CoordMore from './pages/coord/More.jsx';
+
+function ScrollTop() {
+  const { pathname } = useLocation();
+  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollTop />
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/rep" element={<Shell role="rep" />}>
+          <Route index element={<RepHome />} />
+          <Route path="check-in" element={<CheckIn />} />
+          <Route path="report/new" element={<NewReport />} />
+          <Route path="reports" element={<RepReports />} />
+          <Route path="plan" element={<WeeklyPlan />} />
+          <Route path="territory" element={<Territory />} />
+          <Route path="tasks" element={<RepTasks />} />
+          <Route path="proposals" element={<RepProposals />} />
+          <Route path="commissions" element={<Commissions />} />
+          <Route path="performance" element={<Performance />} />
+          <Route path="notifications" element={<Notifications role="rep" />} />
+          <Route path="more" element={<RepMore />} />
+        </Route>
+        <Route path="/coordinator" element={<Shell role="coordinator" />}>
+          <Route index element={<Dashboard />} />
+          <Route path="reps" element={<RepPerformance />} />
+          <Route path="reports" element={<CoordReports />} />
+          <Route path="plans" element={<Plans />} />
+          <Route path="territories" element={<Territories />} />
+          <Route path="hospitals" element={<Hospitals />} />
+          <Route path="proposals" element={<CoordProposals />} />
+          <Route path="tasks" element={<CoordTasks />} />
+          <Route path="notifications" element={<Notifications role="coordinator" />} />
+          <Route path="more" element={<CoordMore />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
+  );
+}

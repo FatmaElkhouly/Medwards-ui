@@ -1,0 +1,56 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowLeft, Smartphone, Monitor } from 'lucide-react';
+import { useStore } from '../store.jsx';
+import { Avatar, BrandMark, LangToggle } from '../components/ui.jsx';
+
+export default function Landing() {
+  const { t, L, lang, rep, coordinator, actions } = useStore();
+  const Arrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const roles = [
+    { to: '/rep', who: rep('r1'), title: t('salesRep'), desc: t('repRoleDesc'), points: [t('repPoint1'), t('repPoint2'), t('repPoint3'), t('repPoint4')] },
+    { to: '/coordinator', who: coordinator, title: t('salesCoordinator'), desc: t('coordRoleDesc'), points: [t('coordPoint1'), t('coordPoint2'), t('coordPoint3'), t('coordPoint4')] },
+  ];
+  return (
+    <div className="landing">
+      <div className="landing-top">
+        <div className="brand">
+          <BrandMark />
+          <span>
+            <span className="brand-name">MedWards</span>
+            <span className="brand-role" style={{ display: 'block' }}>{t('byZapwards')}</span>
+          </span>
+        </div>
+        <LangToggle />
+      </div>
+      <div className="landing-body">
+        <div className="stack" style={{ alignItems: 'center' }}>
+          <span className="badge orange">{t('interactiveDemo')}</span>
+          <h1>{t('landingTitle')}</h1>
+          <p className="lead">{t('landingLead')}</p>
+        </div>
+        <div className="roles">
+          {roles.map((r) => (
+            <Link key={r.to} to={r.to} className="role-card">
+              <div className="row">
+                <Avatar text={L(r.who.initials)} size="lg" />
+                <div className="grow">
+                  <h2>{r.title}</h2>
+                  <span className="muted">{t('signInAs', { name: L(r.who.name) })}</span>
+                </div>
+                <Arrow size={22} />
+              </div>
+              <p className="muted">{r.desc}</p>
+              <ul>{r.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </Link>
+          ))}
+        </div>
+        <div className="row wrap muted small" style={{ justifyContent: 'center', gap: 20 }}>
+          <span className="row" style={{ gap: 6 }}><Monitor size={16} />{t('worksLaptop')}</span>
+          <span className="row" style={{ gap: 6 }}><Smartphone size={16} />{t('worksPhone')}</span>
+          <button className="btn ghost sm" onClick={() => actions.reset()}>{t('resetDemo')}</button>
+        </div>
+      </div>
+      <div className="landing-foot">{t('landingFoot')}</div>
+    </div>
+  );
+}
