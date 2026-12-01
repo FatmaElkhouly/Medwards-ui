@@ -20,7 +20,7 @@ export function ReportCard({ r, showRep, onClick, selected, children }) {
       </div>
       <div className="row wrap" style={{ gap: 6 }}>
         <Badge tone="blue">{L(PURPOSES[r.purpose])}</Badge>
-        {r.gps ? <Badge tone="green" icon={ShieldCheck}>{t('gpsVerified')}</Badge> : <Badge tone="red">{t('notVerified')}</Badge>}
+        {r.gps ? <Badge tone="green" icon={ShieldCheck}>{t('gpsVerified')}{r.meters != null ? ` · ${t('metersShortN', { m: r.meters })}` : ''}</Badge> : <Badge tone="red">{t('notVerified')}</Badge>}
       </div>
       <p>{L(r.notes)}</p>
       {r.next && L(r.next) && <p className="small"><span className="muted">{t('nextStep')}:</span> {L(r.next)}</p>}

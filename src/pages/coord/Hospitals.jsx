@@ -1,19 +1,25 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Plus, Star } from 'lucide-react';
+import { MapPin, Navigation, Plus, Star } from 'lucide-react';
 import { useStore } from '../../store.jsx';
 import { areas, governorates } from '../../data.js';
-import { Badge, Empty, Field, FilterBar, HospitalPhoto, Modal, Page, SearchInput } from '../../components/ui.jsx';
+import { Badge, Empty, Field, FilterBar, HospitalPhoto, Modal, Notice, Page, SearchInput } from '../../components/ui.jsx';
+import LocationEditor, { LocationFields } from '../../components/LocationEditor.jsx';
+import { parseLocation } from '../../geo.js';
 
 function AddHospital({ onClose }) {
   const { t, L, actions, notify } = useStore();
   const [f, setF] = useState({ en: '', address: '', gov: 'cai', area: 'maadi', priority: false });
   const [tried, setTried] = useState(false);
-  const ok = f.en.trim() && f.address.trim();
+  const [geoText, setGeoText] = useState('');
+  const [radius, setRadius] = useState(150);
+  const geo = parseLocation(geoText);
+  const geoBad = geoText.trim() && geo.error;
+  const ok = f.en.trim() && f.address.trim() && !geoBad;
   const save = () => {
     setTried(true);
     if (!ok) return;
-    actions.addHospital({ name: { en: f.en.trim(), ar: f.en.trim() }, address: { en: f.address.trim(), ar: f.address.trim() }, area: f.area, priority: f.priority });
+    actions.addHospital({ name: { en: f.en.trim(), ar: f.en.trim() }, address: { en: f.address.trim(), ar: f.address.trim() }, area: f.area, priority: f.priority, geo: geo.error ? null : { lat: geo.lat, lng: geo.lng, radius } });
     notify(t('toastHospitalAdded'));
     onClose();
   };
@@ -34,6 +40,9 @@ function AddHospital({ onClose }) {
       </div>
       <Field label={t('address')} required error={tried && !f.address.trim() && t('required')}><input className="input" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></Field>
       <label className="row" style={{ cursor: 'pointer' }}><input type="checkbox" checked={f.priority} onChange={(e) => setF({ ...f, priority: e.target.checked })} /> {t('markPriority')}</label>
+      <hr className="divider" />
+      <h3>{t('gpsLocation')} <span className="muted small">({t('optional')})</span></h3>
+      <LocationFields text={geoText} setText={setGeoText} radius={radius} setRadius={setRadius} searchQuery={`${f.en} ${f.address}`.trim() || 'hospital Cairo'} />
       <button className="btn lg" onClick={save}>{t('addHospital')}</button>
     </Modal>
   );
@@ -46,6 +55,8 @@ export default function Hospitals() {
   const [gov, setGov] = useState('all');
   const [ar, setAr] = useState('all');
   const [noPhoto, setNoPhoto] = useState(params.get('nophoto') === '1');
+  const [noGeo, setNoGeo] = useState(params.get('nogeo') === '1');
+  const [editing, setEditing] = useState(null);
   const [adding, setAdding] = useState(false);
   const s = q.trim().toLowerCase();
   const list = data.hospitals.filter((h) => {
@@ -53,10 +64,12 @@ export default function Hospitals() {
     if (gov !== 'all' && a.gov !== gov) return false;
     if (ar !== 'all' && h.area !== ar) return false;
     if (noPhoto && h.photo) return false;
+    if (noGeo && h.geo) return false;
     if (!s) return true;
     return [L(h.name), h.name.en, ...h.contacts.map((c) => c.name)].some((x) => x.toLowerCase().includes(s));
   });
   const missing = data.hospitals.filter((h) => !h.photo).length;
+  const missingGeo = data.hospitals.filter((h) => !h.geo).length;
   const nAreas = new Set(data.hospitals.map((h) => h.area)).size;
 
   return (
@@ -78,8 +91,12 @@ export default function Hospitals() {
       </FilterBar>
       <div className="row between wrap">
         <span><strong>{t('nHospitalsFacilities', { n: list.length })}</strong> <span className="muted">· {t('govAreasCount', { g: governorates.length, a: nAreas })}</span></span>
-        {missing > 0 && <button className={`chip ${noPhoto ? 'on' : ''}`} onClick={() => setNoPhoto(!noPhoto)}>{t('nWithoutPicture', { n: missing })}</button>}
+        <div className="chips">
+          {missingGeo > 0 && <button className={`chip ${noGeo ? 'on' : ''}`} onClick={() => setNoGeo(!noGeo)}><MapPin size={14} />{t('nWithoutGeo', { n: missingGeo })}</button>}
+          {missing > 0 && <button className={`chip ${noPhoto ? 'on' : ''}`} onClick={() => setNoPhoto(!noPhoto)}>{t('nWithoutPicture', { n: missing })}</button>}
+        </div>
       </div>
+      <Notice icon={Navigation}>{t('geoPageNotice')}</Notice>
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', alignItems: 'start' }}>
         {list.map((h) => {
           const r = h.rep && rep(h.rep);
@@ -97,6 +114,10 @@ export default function Hospitals() {
                 <span className="small muted">{L(h.address)}</span>
                 <span className="small">{t('nContacts', { n: h.contacts.length })} · {r ? L(r.name) : <span style={{ color: 'var(--brand-deep)' }}>{t('notAssigned')}</span>}</span>
                 {h.priority && <span><Badge tone="orange">{t('priority')}</Badge></span>}
+                <div className="geo-row">
+                  {h.geo ? <Badge tone="green" icon={MapPin}>{t('geoSet', { m: h.geo.radius })}</Badge> : <Badge tone="red" icon={MapPin}>{t('geoMissing')}</Badge>}
+                  <button className={`btn sm ${h.geo ? 'ghost' : ''}`} onClick={() => setEditing(h.id)}>{h.geo ? t('editLocation') : t('setLocation')}</button>
+                </div>
               </div>
             </div>
           );
@@ -104,6 +125,7 @@ export default function Hospitals() {
       </div>
       {list.length === 0 && <Empty>{t('noResults')}</Empty>}
       {adding && <AddHospital onClose={() => setAdding(false)} />}
+      {editing && <LocationEditor hospital={data.hospitals.find((h) => h.id === editing)} onClose={() => setEditing(null)} />}
     </Page>
   );
 }

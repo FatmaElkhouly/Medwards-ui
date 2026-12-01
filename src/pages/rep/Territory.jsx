@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Phone, UserPlus } from 'lucide-react';
+import { MapPinOff, Navigation, Phone, UserPlus } from 'lucide-react';
+import { directionsLink } from '../../geo.js';
 import { useStore } from '../../store.jsx';
 import { Badge, Empty, Field, HospitalPhoto, Page, SearchInput } from '../../components/ui.jsx';
 
@@ -57,7 +58,12 @@ function HospitalCard({ h }) {
           </div>
         ))}
         {adding ? <AddContactForm hospital={h} onDone={() => setAdding(false)} /> : (
-          <button className="btn secondary sm" style={{ alignSelf: 'flex-start' }} onClick={() => setAdding(true)}><UserPlus size={16} />{t('addContact')}</button>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button className="btn secondary sm" onClick={() => setAdding(true)}><UserPlus size={16} />{t('addContact')}</button>
+            {h.geo
+              ? <a className="btn ghost sm" href={directionsLink(h.geo)} target="_blank" rel="noreferrer"><Navigation size={16} />{t('directions')}</a>
+              : <span className="badge red"><MapPinOff size={13} />{t('geoMissing')}</span>}
+          </div>
         )}
       </div>
     </div>

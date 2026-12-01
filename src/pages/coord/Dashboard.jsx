@@ -1,5 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Clock, ImageOff, MessageSquare, Upload } from 'lucide-react';
+import { Clock, ImageOff, MapPinOff, MessageSquare, Upload } from 'lucide-react';
 import { useStore } from '../../store.jsx';
 import { Avatar, Badge, Bars, Kpi, Meter, Page } from '../../components/ui.jsx';
 import { weekLabels } from '../rep/Performance.jsx';
@@ -30,9 +30,11 @@ export default function Dashboard() {
   const u = useUnitStats();
   const noComment = data.reports.filter((r) => !r.comments.length).length;
   const noPhoto = data.hospitals.filter((h) => !h.photo).length;
+  const noGeo = data.hospitals.filter((h) => !h.geo).length;
   const follow = data.proposals.filter((p) => p.status === 'followup').length;
   const attention = [
     { n: noComment, icon: MessageSquare, text: t('attReports', { n: noComment }), sub: t('navReports'), to: '/coordinator/reports?nocomment=1' },
+    { n: noGeo, icon: MapPinOff, text: t('attGeo', { n: noGeo }), sub: t('hospitalsDatabase'), to: '/coordinator/hospitals?nogeo=1' },
     { n: noPhoto, icon: ImageOff, text: t('attPhotos', { n: noPhoto }), sub: t('hospitalsDatabase'), to: '/coordinator/hospitals?nophoto=1' },
     { n: follow, icon: Upload, text: t('attProposals', { n: follow }), sub: t('proposals'), to: '/coordinator/proposals?status=followup' },
     { n: u.overdue, icon: Clock, text: t('attTasks', { n: u.overdue }), sub: t('navTasks'), to: '/coordinator/tasks' },

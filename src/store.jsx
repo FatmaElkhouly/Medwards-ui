@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { seed, areas, governorates, users, COMMISSION_RATE, iso, today, addDays } from './data.js';
 import { dict } from './i18n.js';
 
-const KEY = 'medwards-demo-v3';
+const KEY = 'medwards-demo-v4';
 const LANG_KEY = 'medwards-demo-lang';
 
 function load() {
@@ -10,7 +10,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 3) return parsed;
+      if (parsed && parsed.version === 4) return parsed;
     }
   } catch { /* storage unavailable */ }
   return seed();
@@ -145,7 +145,8 @@ export function StoreProvider({ children }) {
         });
       },
       addContact(hospitalId, contact) { update((d) => { d.hospitals.find((h) => h.id === hospitalId).contacts.push({ id: uid('k'), ...contact }); }); },
-      addHospital(h) { update((d) => { d.hospitals.unshift({ id: uid('h'), rep: null, priority: false, photo: false, lastVisit: null, contacts: [], ...h }); }); },
+      addHospital(h) { update((d) => { d.hospitals.unshift({ id: uid('h'), rep: null, priority: false, photo: false, lastVisit: null, geo: null, contacts: [], ...h }); }); },
+      setGeo(hospitalId, geo) { update((d) => { d.hospitals.find((h) => h.id === hospitalId).geo = geo; }); },
       setPhoto(hospitalId) { update((d) => { d.hospitals.find((h) => h.id === hospitalId).photo = true; }); },
       togglePriority(hospitalId) { update((d) => { const h = d.hospitals.find((x) => x.id === hospitalId); h.priority = !h.priority; }); },
       saveAssignment(repId, areaIds, hospitalIds, scopeAreaIds) {

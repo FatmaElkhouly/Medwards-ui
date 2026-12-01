@@ -37,7 +37,7 @@ export default function NewReport() {
     actions.addReport({
       rep: 'r1', hospital: hid, date: todayIso,
       time: ci?.time || `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-      contact: ct.name, phone: ct.phone, purpose, gps: Boolean(ci && ci.hospital === hid), notes: notes.trim(), next: next.trim(),
+      contact: ct.name, phone: ct.phone, purpose, gps: Boolean(ci && ci.hospital === hid), meters: ci && ci.hospital === hid ? ci.meters : null, notes: notes.trim(), next: next.trim(),
     });
     notify(t('toastReportSent'));
     nav('/rep/reports');
@@ -50,7 +50,7 @@ export default function NewReport() {
           {ci ? (
             <Notice tone="green" icon={ShieldCheck}>
               <strong>{t('gpsVerifiedAt', { name: L(hosp(ci.hospital).name) })}</strong><br />
-              <span className="small">{t('checkedInAt', { time: fmtTime(ci.time) })} · {t('metersFromEntrance', { m: ci.meters })}</span>
+              <span className="small">{t('checkedInAt', { time: fmtTime(ci.time) })} · {t('metersFromPin', { m: ci.meters })}</span>
             </Notice>
           ) : (
             <Notice tone="orange" icon={MapPinned}>
