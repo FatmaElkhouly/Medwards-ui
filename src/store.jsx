@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { seed, areas, governorates, users, COMMISSION_RATE, iso, today, addDays } from './data.js';
+import { seed, areas, governorates, users, COMMISSION_RATE, TARGETS, iso, today, addDays, off } from './data.js';
 import { dict } from './i18n.js';
 
-const KEY = 'medwards-demo-v4';
+const KEY = 'medwards-demo-v5';
 const LANG_KEY = 'medwards-demo-lang';
 
 function load() {
@@ -10,7 +10,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 4) return parsed;
+      if (parsed && parsed.version === 5) return parsed;
     }
   } catch { /* storage unavailable */ }
   return seed();
@@ -83,7 +83,14 @@ export function StoreProvider({ children }) {
     const gov = (id) => governorates.find((g) => g.id === id);
     const hospPlace = (h) => { const a = area(h.area); return `${L(gov(a.gov).name)} › ${L(a.name)}`; };
     const coordinator = users.coordinator;
-    const personName = (by) => (by === 'coord' ? L(coordinator.name) : by === 'manager' ? t('managerName') : L(rep(by)?.name));
+    const manager = users.manager;
+    const personName = (by) => (by === 'coord' ? L(coordinator.name) : by === 'manager' ? L(manager.name) : L(rep(by)?.name));
+    const since30 = off(-30);
+    /** Purchase orders recorded in the last 30 days (the "this month" period for targets). */
+    const recentPos = (repId) => data.proposals.filter((p) => p.status === 'po' && p.poDate && p.poDate >= since30 && (!repId || p.rep === repId));
+    const salesOf = (repId) => recentPos(repId).reduce((a, p) => a + (p.poValue || 0), 0);
+    const targetOf = (repId) => TARGETS[repId] || 400000;
+    const unitTarget = Object.values(TARGETS).reduce((a, v) => a + v, 0);
 
     const commissionFor = (repId, year) => data.proposals
       .filter((p) => p.rep === repId && p.status === 'po' && p.poValue && p.poDate && p.poDate.startsWith(String(year)))
@@ -94,6 +101,10 @@ export function StoreProvider({ children }) {
       const r = rep(repId);
       const extra = data.reports.filter((x) => x.rep === repId && x.demo).length;
       const s = r.stats;
+      const ev = data.evalDelta?.[repId] || { q: 0, l: 0 };
+      const qualified = s.qualified + ev.q;
+      const lost = s.lost + ev.l;
+      const sales = salesOf(repId);
       const pending = data.tasks.filter((x) => x.rep === repId && !x.done).length;
       const done = data.tasks.filter((x) => x.rep === repId && x.done).length + (repId === 'r1' ? 7 : 5);
       return {
@@ -101,12 +112,17 @@ export function StoreProvider({ children }) {
         visitsWeek: s.visitsWeek + extra,
         visitsMonth: s.visitsMonth + extra,
         weekly: [...s.weekly.slice(0, 3), s.weekly[3] + extra],
-        success: Math.round((s.qualified / (s.qualified + s.lost)) * 100),
+        qualified, lost,
+        success: Math.round((qualified / (qualified + lost)) * 100),
+        sales, monthlyTarget: targetOf(repId),
+        target: Math.round((sales / targetOf(repId)) * 100),
+        pos: recentPos(repId).filter((p) => p.poValue).length,
         pending,
         done,
       };
     };
 
+    const push = (d, n) => d.notifications.unshift({ id: uid('n'), at: todayIso, read: false, ...n });
     const actions = {
       reset() { setData(seed()); notify(t('toastReset')); },
       setCheckin(c) { update((d) => { d.checkin = c; }); },
@@ -116,20 +132,53 @@ export function StoreProvider({ children }) {
           d.checkin = null;
           const h = d.hospitals.find((x) => x.id === r.hospital);
           if (h) h.lastVisit = 0;
-          d.notifications.unshift({ id: uid('n'), to: 'c1', type: 'report', text: { en: `${rep(r.rep).name.en} submitted a report`, ar: `أرسل ${rep(r.rep).name.ar} تقريراً` }, sub: h.name, at: todayIso, read: false, link: '/coordinator/reports' });
+          const txt = { en: `${rep(r.rep).name.en} submitted a report`, ar: `أرسل ${rep(r.rep).name.ar} تقريراً` };
+          push(d, { to: 'c1', type: 'report', text: txt, sub: h.name, link: '/coordinator/reports' });
+          push(d, { to: 'm1', type: 'report', text: { en: `${txt.en} to evaluate`, ar: `${txt.ar} بانتظار التقييم` }, sub: h.name, link: '/manager/reports' });
         });
       },
       addComment(reportId, text, by) {
         update((d) => {
           const r = d.reports.find((x) => x.id === reportId);
-          r.comments.push({ id: uid('cm'), by, role: by, name: by === 'coord' ? coordinator.name : null, at: todayIso, text });
-          if (by === 'coord') {
-            const h = d.hospitals.find((x) => x.id === r.hospital);
-            d.notifications.unshift({ id: uid('n'), to: r.rep, type: 'comment', text: { en: `Nour Adel commented: "${text}"`, ar: `علّقت نور عادل: "${text}"` }, sub: h.name, at: todayIso, read: false, link: '/rep/reports' });
+          const who = by === 'coord' ? coordinator : manager;
+          r.comments.push({ id: uid('cm'), by, role: by, name: who.name, at: todayIso, text });
+          const h = d.hospitals.find((x) => x.id === r.hospital);
+          push(d, { to: r.rep, type: 'comment', text: { en: `${who.name.en} commented: "${text}"`, ar: `علّق ${who.name.ar}: "${text}"` }, sub: h.name, link: '/rep/reports' });
+        });
+      },
+      setProposalStatus(id, status) {
+        update((d) => {
+          const p = d.proposals.find((x) => x.id === id);
+          p.status = status;
+          if (status === 'po' && !p.poNumber) {
+            p.poDate = todayIso;
+            p.poNumber = `PO-${todayIso.slice(2, 4)}${todayIso.slice(5, 7)}-${String(100 + d.proposals.filter((x) => x.poNumber).length).padStart(3, '0')}`;
+            push(d, { to: 'c1', type: 'proposal', text: { en: `PO received: ${p.title.en || p.title} · add the PO value`, ar: `تم استلام أمر شراء: ${p.title.ar || p.title} · أدخل القيمة` }, sub: d.hospitals.find((h) => h.id === p.hospital).name, link: '/coordinator/proposals?status=po' });
           }
         });
       },
-      setProposalStatus(id, status) { update((d) => { d.proposals.find((p) => p.id === id).status = status; }); },
+      recordPo(id, { value, date, file }) {
+        update((d) => {
+          const p = d.proposals.find((x) => x.id === id);
+          p.poValue = value; p.poDate = date || p.poDate || todayIso; if (file) p.poFile = file; p.poFile ||= `${p.poNumber}.pdf`;
+          const h = d.hospitals.find((x) => x.id === p.hospital);
+          push(d, { to: p.rep, type: 'proposal', text: { en: `PO value recorded: EGP ${value.toLocaleString('en')}`, ar: `تم تسجيل قيمة أمر الشراء: ${value.toLocaleString('en')} ج.م` }, sub: h.name, link: '/rep/commissions' });
+          push(d, { to: 'm1', type: 'proposal', text: { en: `PO value recorded for ${rep(p.rep).name.en}: EGP ${value.toLocaleString('en')}`, ar: `تم تسجيل قيمة أمر شراء لـ ${rep(p.rep).name.ar}: ${value.toLocaleString('en')} ج.م` }, sub: h.name, link: '/manager/purchase-orders' });
+        });
+      },
+      evaluate(reportId, status) {
+        update((d) => {
+          const r = d.reports.find((x) => x.id === reportId);
+          if (r.status === status) return;
+          d.evalDelta ||= {};
+          const e = (d.evalDelta[r.rep] ||= { q: 0, l: 0 });
+          if (r.status === 'qualified') e.q -= 1; if (r.status === 'lost') e.l -= 1;
+          if (status === 'qualified') e.q += 1; if (status === 'lost') e.l += 1;
+          r.status = status;
+          const h = d.hospitals.find((x) => x.id === r.hospital);
+          push(d, { to: r.rep, type: 'eval', text: status === 'qualified' ? { en: 'Visit evaluated: qualified', ar: 'تقييم الزيارة: ناجحة' } : { en: 'Visit evaluated: lost', ar: 'تقييم الزيارة: غير ناجحة' }, sub: h.name, link: '/rep/reports' });
+        });
+      },
       addProposal(p) {
         update((d) => {
           d.proposals.unshift({ id: uid('p'), status: 'followup', poValue: null, poDate: null, ...p });
@@ -138,10 +187,24 @@ export function StoreProvider({ children }) {
         });
       },
       toggleTask(id) { update((d) => { const x = d.tasks.find((k) => k.id === id); x.done = !x.done; x.doneOn = x.done ? todayIso : null; }); },
-      addTask(task) {
+      addTask(task, by = 'coord') {
         update((d) => {
-          d.tasks.unshift({ id: uid('t'), done: false, assignedOn: todayIso, by: 'coord', ...task });
-          d.notifications.unshift({ id: uid('n'), to: task.rep, type: 'task', text: { en: `New task: ${task.title}`, ar: `مهمة جديدة: ${task.title}` }, sub: { en: 'From Nour Adel', ar: 'من نور عادل' }, at: todayIso, read: false, link: '/rep/tasks' });
+          d.tasks.unshift({ id: uid('t'), done: false, assignedOn: todayIso, by, ...task });
+          const who = by === 'coord' ? coordinator : manager;
+          push(d, { to: task.rep, type: 'task', text: { en: `New task: ${task.title}`, ar: `مهمة جديدة: ${task.title}` }, sub: { en: `From ${who.name.en}`, ar: `من ${who.name.ar}` }, link: '/rep/tasks' });
+        });
+      },
+      setUserPhoto(userId, dataUrl) { update((d) => { d.photos ||= {}; if (dataUrl) d.photos[userId] = dataUrl; else delete d.photos[userId]; }); },
+      planApprove(repId, week) {
+        update((d) => {
+          const p = d.plans[repId][week]; p.status = 'approved'; p.approvedOn = todayIso; p.note = null;
+          push(d, { to: repId, type: 'plan', text: { en: 'Your weekly plan was approved', ar: 'تم اعتماد خطتك الأسبوعية' }, sub: { en: 'Ahmed Samir', ar: 'أحمد سمير' }, link: '/rep/plan' });
+        });
+      },
+      planRequestChanges(repId, week, note) {
+        update((d) => {
+          const p = d.plans[repId][week]; p.status = 'changes'; p.note = note;
+          push(d, { to: repId, type: 'plan', text: { en: `Changes requested on your weekly plan${note ? `: "${note}"` : ''}`, ar: `مطلوب تعديلات على خطتك الأسبوعية${note ? `: "${note}"` : ''}` }, sub: { en: 'Ahmed Samir', ar: 'أحمد سمير' }, link: '/rep/plan' });
         });
       },
       addContact(hospitalId, contact) { update((d) => { d.hospitals.find((h) => h.id === hospitalId).contacts.push({ id: uid('k'), ...contact }); }); },
@@ -173,8 +236,11 @@ export function StoreProvider({ children }) {
       planPurpose(repId, week, visitId, purpose) { update((d) => { const v = d.plans[repId][week].visits.find((x) => x.id === visitId); v.purpose = purpose; }); },
       planSend(repId, week) {
         update((d) => {
-          const p = d.plans[repId][week]; p.status = 'pending'; p.sentOn = todayIso;
-          d.notifications.unshift({ id: uid('n'), to: 'c1', type: 'plan', text: { en: `${rep(repId).name.en} sent a weekly plan for approval`, ar: `أرسل ${rep(repId).name.ar} خطة أسبوعية للاعتماد` }, sub: { en: `${p.visits.length} visits`, ar: `${p.visits.length} زيارات` }, at: todayIso, read: false, link: '/coordinator/plans' });
+          const p = d.plans[repId][week]; p.status = 'pending'; p.sentOn = todayIso; p.note = null;
+          const txt = { en: `${rep(repId).name.en} sent a weekly plan for approval`, ar: `أرسل ${rep(repId).name.ar} خطة أسبوعية للاعتماد` };
+          const sub = { en: `${p.visits.length} visits`, ar: `${p.visits.length} زيارات` };
+          push(d, { to: 'c1', type: 'plan', text: txt, sub, link: '/coordinator/plans' });
+          push(d, { to: 'm1', type: 'plan', text: txt, sub, link: '/manager/plans' });
         });
       },
       readAll(to) { update((d) => { d.notifications.forEach((n) => { if (n.to === to) n.read = true; }); }); },
@@ -184,7 +250,8 @@ export function StoreProvider({ children }) {
     return {
       data, lang, setLang: setLangState, t, L, notify, toast,
       fmtDate, fmtNum, fmtMoney, fmtTime, relDay, todayIso, addDays,
-      rep, hosp, area, gov, hospPlace, personName, coordinator, repStats, commissionFor,
+      rep, hosp, area, gov, hospPlace, personName, coordinator, manager, repStats, commissionFor,
+      recentPos, salesOf, targetOf, unitTarget, since30, photoOf: (id) => data.photos?.[id] || null,
       COMMISSION_RATE, actions,
     };
   }, [data, lang, t, L, notify, toast, update]);

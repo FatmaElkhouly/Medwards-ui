@@ -5,7 +5,7 @@ import { useStore } from '../../store.jsx';
 import { PURPOSES } from '../../data.js';
 import { Badge, Empty, Field, FilterBar, Page, ReportStatus, SearchInput } from '../../components/ui.jsx';
 
-export function ReportCard({ r, showRep, onClick, selected, children }) {
+export function ReportCard({ r, showRep, onClick, selected, children, manager }) {
   const { t, L, hosp, rep, relDay, fmtTime, personName } = useStore();
   const h = hosp(r.hospital);
   return (
@@ -16,7 +16,7 @@ export function ReportCard({ r, showRep, onClick, selected, children }) {
           <strong style={{ fontSize: 15 }}>{L(h.name)}</strong>
           <span className="small muted">{showRep ? `${L(rep(r.rep).name)} · ` : ''}{r.contact} · {r.phone}</span>
         </div>
-        <ReportStatus status={r.status} />
+        <ReportStatus status={r.status} manager={manager} />
       </div>
       <div className="row wrap" style={{ gap: 6 }}>
         <Badge tone="blue">{L(PURPOSES[r.purpose])}</Badge>

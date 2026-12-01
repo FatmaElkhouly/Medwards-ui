@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom';
 import { Bell, Building2, CalendarDays, LogOut, MapPin, Users } from 'lucide-react';
 import { useStore } from '../../store.jsx';
-import { Avatar, Page } from '../../components/ui.jsx';
+import { Page } from '../../components/ui.jsx';
+import { ProfileCard } from '../manager/More.jsx';
 import { LanguageCard, LinkList } from '../rep/More.jsx';
 import { weekStart } from '../../data.js';
 
@@ -17,10 +18,7 @@ export default function CoordMore() {
     <Page title={t('navMore')}>
       <div className="cols even" style={{ maxWidth: 1000 }}>
         <div className="stack">
-          <div className="card row">
-            <Avatar text={L(coordinator.initials)} size="lg" />
-            <div className="stack xs"><h2>{L(coordinator.name)}</h2><span className="muted">{t('salesCoordinator')} · {t('cardiologyUnit')}</span><span className="small muted">{t('unitManagerColon', { name: t('managerName') })}</span></div>
-          </div>
+          <ProfileCard role="coordinator" subtitle={`${t('salesCoordinator')} · ${t('cardiologyUnit')}`} extra={t('unitManagerColon', { name: t('managerName') })} />
           <LanguageCard />
         </div>
         <div className="stack">

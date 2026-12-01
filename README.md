@@ -1,11 +1,12 @@
 # MedWards demo · by Zapwards
 
-An interactive, clickable demo of **MedWards**, the medical sales management system by Zapwards. It covers two portals:
+An interactive, clickable demo of **MedWards**, the medical sales management system by Zapwards. It covers three portals:
 
-- **Sales rep portal**: GPS check-in, daily visit reports, weekly plan, territory and contacts, tasks, proposals, commissions, performance and notifications.
-- **Sales coordinator portal**: unit dashboard, sales rep performance, reports with comments, weekly plans, territory assignment (governorate → area → hospital), hospitals database, proposal upload and task assignment.
+- **Sales rep portal**: GPS check-in verified against each hospital's saved location, daily visit reports (with next visit purpose), weekly plan, territory and contacts, tasks, proposals, commissions, performance and notifications.
+- **Unit manager portal**: unit dashboard, team performance, report evaluation (qualified / lost) and comments, weekly plan approval or change requests, team proposals, tasks, purchase orders and targets (view only), team and personal commissions.
+- **Sales coordinator portal**: unit dashboard, sales rep performance, reports with comments, weekly plans, territory assignment (governorate → area → hospital), hospitals database with GPS locations, proposal upload, recording PO values, and task assignment.
 
-Both portals work on laptop (sidebar layout) and phone (bottom navigation), in **English and Arabic** (Arabic switches the whole layout to right-to-left).
+Every role can set a profile photo. All portals work on laptop (sidebar layout) and phone (bottom navigation), in **English and Arabic** (Arabic switches the whole layout to right-to-left).
 
 > All hospitals, people and figures are **fictional sample data**. Nothing is sent to a server. Each visitor's changes are saved only in their own browser, and the **Reset demo** button at the top restores the original data.
 
@@ -14,8 +15,9 @@ Both portals work on laptop (sidebar layout) and phone (bottom navigation), in *
 1. Open the demo and choose **Sales rep**.
 2. Tap **Check in with GPS**. Use the demo controls to try both outcomes: *At the hospital* and *Outside the zone*.
 3. Once verified, write the visit report and submit it.
-4. Click **Switch role** → **Sales coordinator**, open **Reports** and add a comment on that report.
-5. Assign a task or upload a proposal, then switch back to the rep. The rep gets a notification, and the task or proposal appears in their lists.
+4. Click **Switch role** → **Unit manager**, open **Reports**, mark the visit as qualified and add a comment. Approve a weekly plan or request changes.
+5. Switch to **Sales coordinator**: record a PO value under **Proposals**. The rep's target and commission, and the manager's purchase orders and commission, update at once.
+6. Switch back to the rep. Notifications show every comment, evaluation, task, plan decision and PO value.
 
 ## Run it on your computer
 

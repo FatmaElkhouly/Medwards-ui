@@ -1,11 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom';
-import { Clock, ImageOff, MapPinOff, MessageSquare, Upload } from 'lucide-react';
+import { Clock, ImageOff, MapPinOff, MessageSquare, Receipt, Upload } from 'lucide-react';
 import { useStore } from '../../store.jsx';
 import { Avatar, Badge, Bars, Kpi, Meter, Page } from '../../components/ui.jsx';
 import { weekLabels } from '../rep/Performance.jsx';
 
 export function useUnitStats() {
-  const { data, repStats, todayIso } = useStore();
+  const { data, repStats, todayIso, salesOf, unitTarget } = useStore();
   const rows = data.reps.map((r) => ({ r, s: repStats(r.id) }));
   const sum = (k) => rows.reduce((a, x) => a + x.s[k], 0);
   const q = sum('qualified'); const l = sum('lost');
@@ -16,7 +16,7 @@ export function useUnitStats() {
     planned: 240,
     qualified: q, lost: l,
     success: Math.round((q / (q + l)) * 100),
-    target: Math.round(rows.reduce((a, x) => a + x.s.target, 0) / rows.length + 0.4),
+    target: Math.round((salesOf(null) / unitTarget) * 100),
     pending: data.tasks.filter((x) => !x.done).length,
     done: data.tasks.filter((x) => x.done).length + 24,
     weekly: [0, 1, 2, 3].map((i) => rows.reduce((a, x) => a + x.s.weekly[i], 0)),
@@ -31,9 +31,11 @@ export default function Dashboard() {
   const noComment = data.reports.filter((r) => !r.comments.length).length;
   const noPhoto = data.hospitals.filter((h) => !h.photo).length;
   const noGeo = data.hospitals.filter((h) => !h.geo).length;
+  const noPoValue = data.proposals.filter((p) => p.status === 'po' && !p.poValue).length;
   const follow = data.proposals.filter((p) => p.status === 'followup').length;
   const attention = [
     { n: noComment, icon: MessageSquare, text: t('attReports', { n: noComment }), sub: t('navReports'), to: '/coordinator/reports?nocomment=1' },
+    { n: noPoValue, icon: Receipt, text: t('attPoValues', { n: noPoValue }), sub: t('proposals'), to: '/coordinator/proposals?status=po' },
     { n: noGeo, icon: MapPinOff, text: t('attGeo', { n: noGeo }), sub: t('hospitalsDatabase'), to: '/coordinator/hospitals?nogeo=1' },
     { n: noPhoto, icon: ImageOff, text: t('attPhotos', { n: noPhoto }), sub: t('hospitalsDatabase'), to: '/coordinator/hospitals?nophoto=1' },
     { n: follow, icon: Upload, text: t('attProposals', { n: follow }), sub: t('proposals'), to: '/coordinator/proposals?status=followup' },

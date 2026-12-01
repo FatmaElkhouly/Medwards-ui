@@ -8,7 +8,7 @@ const ICONS = { comment: MessageSquare, task: CheckSquare, plan: CalendarCheck, 
 export default function Notifications({ role }) {
   const { t, L, data, relDay, actions } = useStore();
   const nav = useNavigate();
-  const me = role === 'rep' ? 'r1' : 'c1';
+  const me = { rep: 'r1', coordinator: 'c1', manager: 'm1' }[role];
   const list = data.notifications.filter((n) => n.to === me);
   const fresh = list.filter((n) => !n.read);
   const old = list.filter((n) => n.read);
@@ -41,7 +41,7 @@ export default function Notifications({ role }) {
         <Group title={t('new')} items={fresh} />
         <Group title={t('earlier')} items={old} />
         {list.length === 0 && <Empty>{t('noNotifications')}</Empty>}
-        <p className="small muted">{role === 'rep' ? t('notifHintRep') : t('notifHintCoord')}</p>
+        <p className="small muted">{{ rep: t('notifHintRep'), coordinator: t('notifHintCoord'), manager: t('notifHintMgr') }[role]}</p>
       </div>
     </Page>
   );

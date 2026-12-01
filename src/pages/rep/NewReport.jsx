@@ -25,6 +25,7 @@ export default function NewReport() {
     title: isNew && !nc.title.trim() ? t('required') : null,
     phone: isNew && !/^[0-9 +]{8,}$/.test(nc.phone.trim()) ? t('phoneInvalid') : null,
     notes: notes.trim().length < 10 ? t('notesTooShort') : null,
+    next: !next.trim() ? t('required') : null,
   };
   const valid = !Object.values(errs).some(Boolean);
 
@@ -99,8 +100,8 @@ export default function NewReport() {
           <Field label={t('whatHappened')} required error={tried && errs.notes}>
             <textarea className={`textarea ${tried && errs.notes ? 'invalid' : ''}`} rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('whatHappenedPh')} />
           </Field>
-          <Field label={t('nextStep')} required={false}>
-            <input className="input" value={next} onChange={(e) => setNext(e.target.value)} placeholder={t('nextStepPh')} />
+          <Field label={t('nextStep')} required error={tried && errs.next}>
+            <input className={`input ${tried && errs.next ? 'invalid' : ''}`} value={next} onChange={(e) => setNext(e.target.value)} placeholder={t('nextStepPh')} />
           </Field>
 
           <div className="row wrap">

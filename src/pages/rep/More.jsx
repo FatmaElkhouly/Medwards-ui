@@ -1,7 +1,8 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Building2, ChevronLeft, ChevronRight, LogOut, MapPinned, TrendingUp, Upload, Wallet } from 'lucide-react';
 import { useStore } from '../../store.jsx';
-import { Avatar, Page } from '../../components/ui.jsx';
+import { Page } from '../../components/ui.jsx';
+import { ProfileCard } from '../manager/More.jsx';
 
 export function LanguageCard() {
   const { t, lang, setLang } = useStore();
@@ -45,10 +46,7 @@ export default function RepMore() {
     <Page title={t('navMore')}>
       <div className="cols even" style={{ maxWidth: 1000 }}>
         <div className="stack">
-          <div className="card row">
-            <Avatar text={L(me.initials)} size="lg" />
-            <div className="stack xs"><h2>{L(me.name)}</h2><span className="muted">{t('salesRep')} · {t('cardiologyUnit')}</span><span className="small muted">{t('reportsTo', { name: t('managerName') })}</span></div>
-          </div>
+          <ProfileCard role="rep" subtitle={`${t('salesRep')} · ${t('cardiologyUnit')}`} extra={t('reportsTo', { name: t('managerName') })} />
           <LanguageCard />
           <div className="card stack xs">
             <h3>{t('locationAccess')}</h3>

@@ -26,6 +26,16 @@ import CoordProposals from './pages/coord/Proposals.jsx';
 import CoordTasks from './pages/coord/Tasks.jsx';
 import CoordMore from './pages/coord/More.jsx';
 
+import MgrDashboard from './pages/manager/Dashboard.jsx';
+import MgrTeam from './pages/manager/Team.jsx';
+import MgrReports from './pages/manager/Reports.jsx';
+import MgrPlans from './pages/manager/Plans.jsx';
+import MgrProposals from './pages/manager/Proposals.jsx';
+import MgrTasks from './pages/manager/Tasks.jsx';
+import MgrPurchaseOrders from './pages/manager/PurchaseOrders.jsx';
+import MgrCommissions from './pages/manager/Commissions.jsx';
+import MgrMore from './pages/manager/More.jsx';
+
 function ScrollTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
@@ -63,6 +73,18 @@ export default function App() {
           <Route path="tasks" element={<CoordTasks />} />
           <Route path="notifications" element={<Notifications role="coordinator" />} />
           <Route path="more" element={<CoordMore />} />
+        </Route>
+        <Route path="/manager" element={<Shell role="manager" />}>
+          <Route index element={<MgrDashboard />} />
+          <Route path="team" element={<MgrTeam />} />
+          <Route path="reports" element={<MgrReports />} />
+          <Route path="plans" element={<MgrPlans />} />
+          <Route path="proposals" element={<MgrProposals />} />
+          <Route path="tasks" element={<MgrTasks />} />
+          <Route path="purchase-orders" element={<MgrPurchaseOrders />} />
+          <Route path="commissions" element={<MgrCommissions />} />
+          <Route path="notifications" element={<Notifications role="manager" />} />
+          <Route path="more" element={<MgrMore />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

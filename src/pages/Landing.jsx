@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowLeft, Smartphone, Monitor } from 'lucide-react';
 import { useStore } from '../store.jsx';
-import { Avatar, BrandMark, LangToggle } from '../components/ui.jsx';
+import { Avatar, BrandMark, LangToggle, ZapwardsFooter } from '../components/ui.jsx';
 
 export default function Landing() {
-  const { t, L, lang, rep, coordinator, actions } = useStore();
+  const { t, L, lang, rep, coordinator, manager, actions } = useStore();
   const Arrow = lang === 'ar' ? ArrowLeft : ArrowRight;
   const roles = [
     { to: '/rep', who: rep('r1'), title: t('salesRep'), desc: t('repRoleDesc'), points: [t('repPoint1'), t('repPoint2'), t('repPoint3'), t('repPoint4')] },
+    { to: '/manager', who: manager, title: t('unitManager'), desc: t('mgrRoleDesc'), points: [t('mgrPoint1'), t('mgrPoint2'), t('mgrPoint3'), t('mgrPoint4')] },
     { to: '/coordinator', who: coordinator, title: t('salesCoordinator'), desc: t('coordRoleDesc'), points: [t('coordPoint1'), t('coordPoint2'), t('coordPoint3'), t('coordPoint4')] },
   ];
   return (
@@ -50,7 +51,7 @@ export default function Landing() {
           <button className="btn ghost sm" onClick={() => actions.reset()}>{t('resetDemo')}</button>
         </div>
       </div>
-      <div className="landing-foot">{t('landingFoot')}</div>
+      <div className="landing-foot">{t('landingFoot')}<ZapwardsFooter /></div>
     </div>
   );
 }

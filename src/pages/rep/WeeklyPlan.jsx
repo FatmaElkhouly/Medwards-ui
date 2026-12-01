@@ -9,6 +9,7 @@ export function PlanStatus({ plan }) {
   if (!plan) return <Badge tone="red">{t('planNotStarted')}</Badge>;
   if (plan.status === 'approved') return <Badge tone="green">{t('planApproved')}</Badge>;
   if (plan.status === 'pending') return <Badge tone="orange">{t('planPending')}</Badge>;
+  if (plan.status === 'changes') return <Badge tone="red">{t('planChanges')}</Badge>;
   return <Badge>{t('planDraft')}</Badge>;
 }
 
@@ -79,6 +80,9 @@ export default function WeeklyPlan() {
         <div className="row"><span className="strong">{range}</span><PlanStatus plan={plan} /></div>
       </div>
 
+      {which === 'next' && plan?.note && (
+        <Notice tone="orange"><strong>{t('changesFrom', { name: t('managerName') })}:</strong> {plan.note}</Notice>
+      )}
       {which === 'next' ? (
         <Notice>{plan?.status === 'pending' ? t('planSentNotice', { name: t('managerName') }) : t('planBuildNotice', { name: t('managerName') })}</Notice>
       ) : (

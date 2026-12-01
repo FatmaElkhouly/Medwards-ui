@@ -6,7 +6,7 @@ import { governorates, areas } from '../../data.js';
 import { Badge, Empty, Field, FilterBar, Modal, Page, ReportStatus, SearchInput } from '../../components/ui.jsx';
 import { ReportCard, useReportFilter } from '../rep/Reports.jsx';
 
-function CommentBox({ report }) {
+export function CommentBox({ report, by = 'coord' }) {
   const { t, L, rep, actions, notify } = useStore();
   const [text, setText] = useState('');
   useEffect(() => setText(''), [report.id]);
@@ -15,7 +15,7 @@ function CommentBox({ report }) {
       <Field label={t('addYourComment')}>
         <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('commentPh', { name: L(rep(report.rep).name).split(' ')[0] })} />
       </Field>
-      <button className="btn" disabled={!text.trim()} onClick={() => { actions.addComment(report.id, text.trim(), 'coord'); setText(''); notify(t('toastComment')); }}><Send size={16} />{t('addComment')}</button>
+      <button className="btn" disabled={!text.trim()} onClick={() => { actions.addComment(report.id, text.trim(), by); setText(''); notify(t('toastComment')); }}><Send size={16} />{t('addComment')}</button>
       <span className="small muted">{t('repNotified')}</span>
     </div>
   );

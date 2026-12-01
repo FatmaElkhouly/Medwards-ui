@@ -1,10 +1,44 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FileText, Upload } from 'lucide-react';
+import { FileText, Receipt, Upload } from 'lucide-react';
 import { useStore } from '../../store.jsx';
 import { areas } from '../../data.js';
 import { Badge, Empty, Field, FilterBar, Modal, Page, ProposalStatusSelect, SearchInput } from '../../components/ui.jsx';
 import { PdfPreview } from '../rep/Proposals.jsx';
+
+function RecordPo({ p, onClose }) {
+  const { t, L, hosp, rep, todayIso, fmtMoney, actions, notify } = useStore();
+  const [value, setValue] = useState(p.poValue ? String(p.poValue) : '');
+  const [date, setDate] = useState(p.poDate || todayIso);
+  const [file, setFile] = useState(null);
+  const [tried, setTried] = useState(false);
+  const num = Number(String(value).replace(/[^0-9.]/g, ''));
+  const bad = !num || num <= 0;
+  const save = () => {
+    setTried(true);
+    if (bad) return;
+    actions.recordPo(p.id, { value: Math.round(num), date, file: file?.name });
+    notify(t('toastPoRecorded'));
+    onClose();
+  };
+  return (
+    <Modal title={t('recordPoValue')} onClose={onClose}>
+      <div className="stack xs"><strong>{L(p.title)}</strong><span className="small muted">{p.poNumber} · {L(hosp(p.hospital).name)} · {L(rep(p.rep).name)}</span></div>
+      <Field label={t('poValueEgpLabel')} required error={tried && bad && t('poValueInvalid')} hint={!bad ? `${fmtMoney(num)} · ${t('repCommissionIs', { c: fmtMoney(num * 0.01) })}` : null}>
+        <input className={`input ${tried && bad ? 'invalid' : ''}`} inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="250000" dir="ltr" autoFocus />
+      </Field>
+      <Field label={t('poDate')}><input type="date" className="input" value={date} max={todayIso} onChange={(e) => setDate(e.target.value)} /></Field>
+      <label className="stack xs" style={{ alignItems: 'center', textAlign: 'center', border: '1px dashed var(--blue)', background: 'var(--blue-soft)', borderRadius: 12, padding: 16, cursor: 'pointer' }}>
+        <Upload size={22} color="var(--blue)" />
+        <strong style={{ color: 'var(--blue)' }}>{file ? file.name : (p.poFile || t('attachPoDoc'))}</strong>
+        <span className="small muted">{t('pdfLimit')}</span>
+        <input type="file" accept="application/pdf,.pdf" hidden onChange={(e) => setFile(e.target.files?.[0] || null)} />
+      </label>
+      <button className="btn lg" onClick={save}>{t('savePoValue')}</button>
+      <span className="small muted">{t('poValueNote')}</span>
+    </Modal>
+  );
+}
 
 function UploadForm({ onDone }) {
   const { t, L, data, area, todayIso, actions, notify } = useStore();
@@ -54,7 +88,7 @@ function UploadForm({ onDone }) {
 }
 
 export default function CoordProposals() {
-  const { t, L, data, hosp, rep, area, fmtDate, actions, notify } = useStore();
+  const { t, L, data, hosp, rep, area, fmtDate, fmtMoney, actions, notify } = useStore();
   const [params] = useSearchParams();
   const [q, setQ] = useState('');
   const [ar, setAr] = useState('all');
@@ -64,6 +98,7 @@ export default function CoordProposals() {
   const [status, setStatus] = useState(params.get('status') || 'all');
   const [preview, setPreview] = useState(null);
   const [mobileUpload, setMobileUpload] = useState(false);
+  const [recording, setRecording] = useState(null);
   const base = data.proposals.filter((p) => (repId === 'all' || p.rep === repId)
     && (ar === 'all' || hosp(p.hospital).area === ar)
     && (!from || p.sent >= from) && (!to || p.sent <= to)
@@ -114,7 +149,14 @@ export default function CoordProposals() {
                       <td data-hide-sm>{L(rep(p.rep).name)}</td>
                       <td data-hide-sm className="num">{fmtDate(p.sent)}</td>
                       <td data-hide-sm><button className="icon-btn plain" onClick={() => setPreview(p)} aria-label={t('viewFile')}><FileText size={18} color="var(--blue)" /></button></td>
-                      <td><ProposalStatusSelect value={p.status} onChange={(v) => { actions.setProposalStatus(p.id, v); notify(t('toastStatus')); }} /></td>
+                      <td>
+                        <div className="stack xs" style={{ alignItems: 'flex-start' }}>
+                          <ProposalStatusSelect value={p.status} onChange={(v) => { actions.setProposalStatus(p.id, v); notify(t('toastStatus')); }} />
+                          {p.status === 'po' && (p.poValue
+                            ? <button className="btn ghost sm" style={{ height: 26, paddingInline: 6 }} onClick={() => setRecording(p)}>{fmtMoney(p.poValue)}</button>
+                            : <button className="btn sm" style={{ height: 30 }} onClick={() => setRecording(p)}><Receipt size={14} />{t('addPoValue')}</button>)}
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
@@ -129,6 +171,7 @@ export default function CoordProposals() {
         </div>
       </div>
       {preview && <PdfPreview p={preview} onClose={() => setPreview(null)} />}
+      {recording && <RecordPo p={recording} onClose={() => setRecording(null)} />}
       {mobileUpload && <Modal title={t('uploadAProposal')} onClose={() => setMobileUpload(false)}><UploadForm onDone={() => setMobileUpload(false)} /></Modal>}
     </Page>
   );

@@ -4,11 +4,11 @@ import { useStore } from '../../store.jsx';
 import { Empty, Field, Modal, Page } from '../../components/ui.jsx';
 import { DueBadge } from '../rep/Tasks.jsx';
 
-function AddTaskForm({ onDone }) {
+export function AddTaskForm({ onDone, by = 'coord', initial = {} }) {
   const { t, L, data, area, addDays, todayIso, actions, notify } = useStore();
-  const [repId, setRepId] = useState('r1');
-  const [title, setTitle] = useState('');
-  const [hid, setHid] = useState('');
+  const [repId, setRepId] = useState(initial.rep || 'r1');
+  const [title, setTitle] = useState(initial.title || '');
+  const [hid, setHid] = useState(initial.hospital || '');
   const [due, setDue] = useState(addDays(todayIso, 2));
   const [notes, setNotes] = useState('');
   const [tried, setTried] = useState(false);
@@ -16,7 +16,7 @@ function AddTaskForm({ onDone }) {
   const submit = () => {
     setTried(true);
     if (!title.trim()) return;
-    actions.addTask({ rep: repId, title: title.trim(), hospital: hid || null, due, notes: notes.trim() });
+    actions.addTask({ rep: repId, title: title.trim(), hospital: hid || null, due, notes: notes.trim() }, by);
     notify(t('toastTaskAssigned', { name: L(data.reps.find((r) => r.id === repId).name) }));
     setTitle(''); setNotes(''); setTried(false);
     onDone?.();

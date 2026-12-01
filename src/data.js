@@ -51,7 +51,10 @@ export const unit = {
 export const users = {
   rep: { id: 'r1', role: 'rep' },
   coordinator: { id: 'c1', name: b('Nour Adel', 'نور عادل'), initials: b('NA', 'نع') },
+  manager: { id: 'm1', name: b('Ahmed Samir', 'أحمد سمير'), initials: b('AS', 'أس') },
 };
+/** Monthly sales target per rep (EGP). */
+export const TARGETS = { r1: 500000, r2: 500000, r3: 500000, r4: 400000, r5: 400000 };
 
 export const governorates = [
   { id: 'cai', name: b('Cairo', 'القاهرة') },
@@ -153,6 +156,10 @@ export const reports = [
     notes: b('ICU needs 4 ventilators next quarter.', 'العناية المركزة تحتاج 4 أجهزة تنفس صناعي الربع القادم.'), next: b('Send ventilator specs.', 'إرسال مواصفات أجهزة التنفس.'), comments: [] },
   { id: 'rp10', rep: 'r5', hospital: 'h17', date: off(-3), time: '09:50', contact: 'Dr. Omar Rashed', phone: '0101 555 0455', purpose: 'newcontact', gps: true, status: 'lost',
     notes: b('Met the new procurement manager. No current needs.', 'مقابلة مدير المشتريات الجديد. لا توجد احتياجات حالية.'), next: b('Visit again next month.', 'زيارة مرة أخرى الشهر القادم.'), comments: [] },
+  { id: 'rp12', rep: 'r5', hospital: 'h18', date: off(-1), time: '12:15', contact: 'Reception desk', phone: '02 3555 0190', purpose: 'newcontact', gps: true, meters: 44, status: 'awaiting',
+    notes: b('First visit. The procurement manager was in a meeting; left the catalogue and booked an appointment for next week.', 'زيارة أولى. مدير المشتريات كان في اجتماع؛ تركت الكتالوج وحجزت موعداً الأسبوع القادم.'), next: b('Meet the procurement manager next Tuesday.', 'مقابلة مدير المشتريات الثلاثاء القادم.'), comments: [] },
+  { id: 'rp13', rep: 'r4', hospital: 'h19', date: off(-1), time: '10:05', contact: 'Dr. Samy Kamel', phone: '0100 555 0612', purpose: 'followup', gps: true, meters: 31, status: 'awaiting',
+    notes: b('Followed up on the ventilator service contract renewal. They want a quote for two more units.', 'متابعة تجديد عقد صيانة أجهزة التنفس. يريدون عرض سعر لجهازين إضافيين.'), next: b('Send the quote for two extra units.', 'إرسال عرض سعر لجهازين إضافيين.'), comments: [] },
   { id: 'rp11', rep: 'r3', hospital: 'h11', date: off(-4), time: '10:30', contact: 'Dr. Walid Hamdy', phone: '0100 555 0922', purpose: 'quotation', gps: true, status: 'qualified',
     notes: b('Handed over the quotation for 6 patient monitors.', 'تم تسليم عرض سعر لـ 6 أجهزة مراقبة مرضى.'), next: b('Follow up in a week.', 'المتابعة بعد أسبوع.'), comments: [] },
 ];
@@ -170,13 +177,25 @@ export const tasks = [
   { id: 't10', rep: 'r2', title: b('Send the defibrillator proposal', 'إرسال عرض أجهزة الصدمات'), hospital: 'h14', due: off(1), by: 'manager', assignedOn: off(-1), done: false, notes: '' },
 ];
 
-const pr = (id, rep, hospital, title, sent, status, poValue = null, poDate = null) => ({ id, rep, hospital, title, sent: off(sent), status, poValue, poDate: poDate == null ? null : off(poDate), file: `${title.en.split(' ·')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf` });
+let poSeq = 40;
+const pr = (id, rep, hospital, title, sent, status, poValue = null, poDate = null) => {
+  const p = { id, rep, hospital, title, sent: off(sent), status, poValue, poDate: null, poNumber: null, poFile: null, file: `${title.en.split(' ·')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf` };
+  if (status === 'po') {
+    p.poDate = off(poDate == null ? sent + 3 : poDate);
+    const [y, m] = p.poDate.split('-');
+    p.poNumber = `PO-${y.slice(2)}${m}-${String((poSeq += 3)).padStart(3, '0')}`;
+    p.poFile = `${p.poNumber}.pdf`;
+  }
+  return p;
+};
 
+// Purchase orders in the last 30 days add up to each rep's share of the monthly target
+// (Sara 91%, Omar 84%, Mohamed 72%, Ahmed 67%, Laila 55% · unit EGP 1,723,000 of 2,300,000).
 export const proposals = [
   pr('p1', 'r1', 'h10', b('Infusion pumps · 20 units', 'مضخات محاليل · 20 وحدة'), -8, 'followup'),
-  pr('p2', 'r1', 'h9', b('Suction units · 10 units', 'أجهزة شفط · 10 وحدات'), -13, 'po', 250000, -5),
-  pr('p3', 'r1', 'h2', b('Surgical gloves · annual supply', 'قفازات جراحية · توريد سنوي'), -15, 'po', 480000, -10),
-  pr('p4', 'r1', 'h4', b('ECG machines · 8 units', 'أجهزة رسم قلب · 8 وحدات'), -21, 'po', 640000, -12),
+  pr('p2', 'r1', 'h9', b('Suction units · 10 units', 'أجهزة شفط · 10 وحدات'), -13, 'po', 120000, -5),
+  pr('p3', 'r1', 'h2', b('Surgical gloves · annual supply', 'قفازات جراحية · توريد سنوي'), -15, 'po', 195000, -10),
+  pr('p4', 'r1', 'h4', b('ECG electrodes · supply', 'أقطاب رسم القلب · توريد'), -21, 'po', 45000, -12),
   pr('p5', 'r1', 'h1', b('Patient monitors · 12 units', 'أجهزة مراقبة مرضى · 12 وحدة'), -23, 'followup'),
   pr('p6', 'r1', 'h8', b('Ultrasound unit · 1 device', 'جهاز موجات صوتية · جهاز واحد'), -27, 'closed'),
   pr('p7', 'r1', 'h1', b('Patient monitors · 6 units', 'أجهزة مراقبة مرضى · 6 وحدات'), -70, 'po', 900000, -60),
@@ -185,12 +204,23 @@ export const proposals = [
   pr('p10', 'r1', 'h8', b('Ventilators · 2 devices', 'أجهزة تنفس صناعي · جهازان'), -220, 'po', 1100000, -210),
   pr('p11', 'r1', 'h7', b('Pulse oximeters · 40 units', 'أجهزة قياس أكسجين · 40 وحدة'), -270, 'po', 160000, -265),
   pr('p12', 'r2', 'h14', b('Defibrillators · 6 units', 'أجهزة صدمات · 6 وحدات'), -6, 'followup'),
-  pr('p13', 'r2', 'h15', b('Monitor maintenance contract', 'عقد صيانة أجهزة المراقبة'), -18, 'po', 300000, -9),
+  pr('p13', 'r2', 'h15', b('Monitor maintenance contract', 'عقد صيانة أجهزة المراقبة'), -18, 'po', 210000, -9),
+  pr('p18', 'r2', 'h14', b('Cath lab consumables', 'مستلزمات معمل القسطرة'), -20, 'po', 245000, -14),
+  pr('p19', 'r2', 'h16', b('Stent range · 40 units', 'دعامات · 40 وحدة'), -10, 'po', null, -3),
   pr('p14', 'r3', 'h11', b('Patient monitors · 6 units', 'أجهزة مراقبة مرضى · 6 وحدات'), -4, 'followup'),
   pr('p15', 'r3', 'h12', b('ECG machines · 3 units', 'أجهزة رسم قلب · 3 وحدات'), -30, 'closed'),
+  pr('p20', 'r3', 'h12', b('Catheter annual supply', 'توريد قسطرات سنوي'), -15, 'po', 240000, -8),
+  pr('p21', 'r3', 'h11', b('ECG machines · 4 units', 'أجهزة رسم قلب · 4 وحدات'), -22, 'po', 180000, -16),
+  pr('p22', 'r3', 'h13', b('Balloon catheters', 'قسطرات بالون'), -7, 'po', null, -2),
   pr('p16', 'r4', 'h20', b('Ventilators · 4 devices', 'أجهزة تنفس صناعي · 4 أجهزة'), -2, 'followup'),
+  pr('p23', 'r4', 'h19', b('Ventilator service contract', 'عقد صيانة أجهزة التنفس'), -17, 'po', 268000, -11),
   pr('p17', 'r5', 'h17', b('Hospital beds · 20 units', 'أسرة مستشفى · 20 وحدة'), -25, 'followup'),
+  pr('p24', 'r5', 'h17', b('Hospital beds · 10 units', 'أسرة مستشفى · 10 وحدات'), -12, 'po', 120000, -6),
+  pr('p25', 'r5', 'h18', b('Infusion pumps · 8 units', 'مضخات محاليل · 8 وحدات'), -24, 'po', 100000, -19),
 ];
+
+/** Manager's own commission history (1% of unit sales), oldest first; the current month is live. */
+export const managerHistory = [14900, 16100, 13400, 18700, 21300];
 
 export function seedPlans() {
   const ws = weekStart();
@@ -207,7 +237,7 @@ export function seedPlans() {
     },
     r3: {
       [ws]: { status: 'approved', approvedOn: addDays(ws, -3), visits: [v('v30', 1, 'h12', b('ECG demo', 'عرض أجهزة رسم القلب')), v('v31', 3, 'h11', b('Quotation', 'عرض سعر'))] },
-      [next]: { status: 'approved', approvedOn: addDays(ws, 2), visits: [v('v32', 0, 'h13', b('First visit', 'زيارة أولى')), v('v33', 2, 'h12', b('Trial unit', 'جهاز للتجربة'))] },
+      [next]: { status: 'pending', sentOn: addDays(ws, 2), visits: [v('v32', 0, 'h13', b('First visit', 'زيارة أولى')), v('v33', 2, 'h12', b('Trial unit', 'جهاز للتجربة')), v('v34', 3, 'h11', b('Follow up on monitors quotation', 'متابعة عرض أجهزة المراقبة'))] },
     },
     r4: {
       [ws]: { status: 'approved', approvedOn: addDays(ws, -3), visits: [v('v40', 0, 'h20', b('Ventilator needs', 'احتياجات أجهزة التنفس')), v('v41', 2, 'h19', b('Follow-up', 'متابعة'))] },
@@ -215,6 +245,7 @@ export function seedPlans() {
     },
     r5: {
       [ws]: { status: 'approved', approvedOn: addDays(ws, -3), visits: [v('v50', 1, 'h17', b('New contact', 'جهة اتصال جديدة'))] },
+      [next]: { status: 'pending', sentOn: addDays(ws, 3), visits: [v('v51', 0, 'h18', b('Meet the procurement manager', 'مقابلة مدير المشتريات')), v('v52', 2, 'h17', b('Hospital beds follow-up', 'متابعة أسرة المستشفى')), v('v53', 4, 'h5', b('Check stock levels', 'مراجعة المخزون'))] },
     },
   };
 }
@@ -225,13 +256,17 @@ export const notifications = [
   { id: 'n3', to: 'r1', type: 'task', text: b('New task: Update contact numbers for Al Rahma center', 'مهمة جديدة: تحديث أرقام التواصل لمركز الرحمة'), sub: b('From Nour Adel', 'من نور عادل'), at: off(-1), read: false, link: '/rep/tasks' },
   { id: 'n4', to: 'r1', type: 'plan', text: b("This week's plan was approved", 'تم اعتماد خطة هذا الأسبوع'), sub: b('Ahmed Samir', 'أحمد سمير'), at: off(-4), read: true, link: '/rep/plan' },
   { id: 'n5', to: 'r1', type: 'eval', text: b('Visit evaluated: qualified', 'تقييم الزيارة: ناجحة'), sub: b('Nile View Hospital', 'مستشفى نايل فيو'), at: off(-3), read: true, link: '/rep/reports' },
+  { id: 'n8', to: 'm1', type: 'report', text: b('5 reports are waiting for your evaluation', '5 تقارير بانتظار تقييمك'), sub: b('Team reports', 'تقارير الفريق'), at: off(0), read: false, link: '/manager/reports' },
+  { id: 'n9', to: 'm1', type: 'plan', text: b('Sara Mostafa sent next week’s plan for approval', 'أرسلت سارة مصطفى خطة الأسبوع القادم للاعتماد'), sub: b('3 visits', '3 زيارات'), at: off(-1), read: false, link: '/manager/plans' },
+  { id: 'n10', to: 'm1', type: 'proposal', text: b('2 purchase orders are waiting for a value from the coordinator', 'أمرا شراء بانتظار إدخال القيمة من المنسق'), sub: b('Purchase orders', 'أوامر الشراء'), at: off(-2), read: true, link: '/manager/purchase-orders' },
   { id: 'n6', to: 'c1', type: 'report', text: b('Mohamed Ali submitted a report', 'أرسل محمد علي تقريراً'), sub: b('Al Shifa Specialized Hospital', 'مستشفى الشفاء التخصصي'), at: off(0), read: false, link: '/coordinator/reports' },
+  { id: 'n11', to: 'c1', type: 'proposal', text: b('2 purchase orders need a PO value', 'أمرا شراء بحاجة إلى إدخال القيمة'), sub: b('Proposals', 'عروض الأسعار'), at: off(-2), read: false, link: '/coordinator/proposals?status=po' },
   { id: 'n7', to: 'c1', type: 'plan', text: b('Sara Mostafa sent next week’s plan for approval', 'أرسلت سارة مصطفى خطة الأسبوع القادم للاعتماد'), sub: b('3 visits', '3 زيارات'), at: off(-1), read: false, link: '/coordinator/plans' },
 ];
 
 export function seed() {
   return {
-    version: 4,
+    version: 5,
     hospitals: JSON.parse(JSON.stringify(hospitals)),
     reps: JSON.parse(JSON.stringify(reps)),
     reports: JSON.parse(JSON.stringify(reports)),
@@ -240,5 +275,7 @@ export function seed() {
     plans: seedPlans(),
     notifications: JSON.parse(JSON.stringify(notifications)),
     checkin: null,
+    photos: {},
+    evalDelta: {},
   };
 }
