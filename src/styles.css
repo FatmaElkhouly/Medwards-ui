@@ -73,7 +73,7 @@ p { margin: 0; }
 .nav-item:hover { background: var(--bg); color: var(--ink); }
 .nav-item.active { background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .nav-item .count { margin-inline-start: auto; }
-.unit-card { margin-top: auto; background: var(--bg); border-radius: 12px; padding: 12px; }
+.unit-card { margin-top: auto; margin-bottom: -8px; background: var(--bg); border-radius: 12px; padding: 12px; }
 .unit-card strong { display: block; font-size: 13px; }
 .unit-card span { font-size: 12px; color: var(--muted); }
 
@@ -386,3 +386,5 @@ img.avatar { display: block; }
 
 .nowrap { white-space: nowrap; }
 @media (max-width: 900px) { .nowrap .xs { white-space: normal; } .calc > .kpi { flex: 1 1 100% !important; } .calc > strong { width: 100%; text-align: center; } }
+
+.sidebar-zap { text-align: center; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px; color: var(--brand); }

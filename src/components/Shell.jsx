@@ -106,6 +106,7 @@ export default function Shell({ role }) {
           <strong>{L(unit.name)}</strong>
           <span>{role === 'rep' ? t('reportsTo', { name: t('managerName') }) : role === 'manager' ? t('unitSummaryCoord', { n: data.reps.length, name: t('coordName') }) : t('unitSummary', { n: data.reps.length, name: t('managerName') })}</span>
         </div>
+        <div className="sidebar-zap" dir="ltr">by Zapwards</div>
       </aside>
 
       <div className="main">
