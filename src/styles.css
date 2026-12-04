@@ -394,12 +394,12 @@ img.avatar { display: block; }
 /* One sign-off only: the sidebar's on laptop; the page footer stays on phones, which have no sidebar. */
 @media (min-width: 901px) { .content > .zap-footer { display: none; } }
 
-/* Landing card for General Management: dark, like its portal */
+/* Landing card for Administration: dark, like its portal */
 .role-card.dark { background: #0F1724; border-color: #1C2636; color: #E6EBF2; }
 .role-card.dark .muted, .role-card.dark ul { color: #A9B5C7; }
 .role-card.dark:hover { border-color: var(--brand); }
 
-/* ---------- General Management portal (dark blue, white unit squares) ---------- */
+/* ---------- Administration portal (dark blue, white unit squares) ---------- */
 .gm { display: flex; min-height: 100vh; min-height: 100dvh; background: #0C121C; color: #E6EBF2; }
 .gm a { color: inherit; }
 .gm-rail { flex: 0 0 96px; background: #080D15; border-inline-end: 1px solid #1C2636; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 6px; position: sticky; top: 0; height: 100vh; height: 100dvh; box-sizing: border-box; }

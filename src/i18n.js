@@ -1,7 +1,7 @@
 // English / Arabic strings for the MedWards demo. {name}-style tokens are filled in at runtime.
 const S = {
   // General
-  generalManagement: ['General Management', 'الإدارة العامة'],
+  generalManagement: ['Administration', 'الإدارة'],
   gmRoleDesc: ['For general and branch managers: the company structure and who can do what.', 'للمدير العام ومديري الفروع: هيكل الشركة وصلاحيات كل شخص.'],
   gmPoint1: ['See every branch and unit at a glance', 'عرض كل الفروع والوحدات في لمحة'],
   gmPoint2: ['Add, name and edit units', 'إضافة الوحدات وتسميتها وتعديلها'],
@@ -77,7 +77,7 @@ const S = {
   byZapwards: ['by Zapwards', 'من Zapwards'],
   interactiveDemo: ['Interactive demo', 'عرض تفاعلي'],
   landingTitle: ['Medical sales management, verified on the ground', 'إدارة المبيعات الطبية، بزيارات موثّقة على أرض الواقع'],
-  landingLead: ['Try MedWards as a sales rep in the field, the unit manager who evaluates the team, the sales coordinator who runs the unit, or general management who sets up the company. What one role does shows up for the others.', 'جرّب MedWards كمندوب مبيعات في الميدان، أو كمدير الوحدة الذي يقيّم الفريق، أو كمنسق المبيعات الذي يدير الوحدة، أو كالإدارة العامة التي تنظّم هيكل الشركة. ما يقوم به أحد الأدوار يظهر لدى الآخرين.'],
+  landingLead: ['Try MedWards as a sales rep in the field, the unit manager who evaluates the team, the sales coordinator who runs the unit, or the administration that sets up the company. What one role does shows up for the others.', 'جرّب MedWards كمندوب مبيعات في الميدان، أو كمدير الوحدة الذي يقيّم الفريق، أو كمنسق المبيعات الذي يدير الوحدة، أو كالإدارة التي تنظّم هيكل الشركة. ما يقوم به أحد الأدوار يظهر لدى الآخرين.'],
   signInAs: ['Continue as {name}', 'المتابعة باسم {name}'],
   repRoleDesc: ['For the rep visiting hospitals every day, mostly from a phone.', 'لمندوب المبيعات الذي يزور المستشفيات يومياً، غالباً من الهاتف.'],
   repPoint1: ['Check in with GPS before every visit', 'تسجيل الحضور بالـ GPS قبل كل زيارة'],

@@ -1,4 +1,4 @@
-// General Management portal: company structure (branches → units → people) and role permissions.
+// Administration portal: company structure (branches → units → people) and role permissions.
 const b = (en, ar) => ({ en, ar });
 
 export const BRANCHES = [
@@ -84,7 +84,7 @@ export function gmSeed() {
 
 // Portal strings, as [English, Arabic].
 const S = {
-  generalManagement: ['General Management', 'الإدارة العامة'],
+  generalManagement: ['Administration', 'الإدارة'],
   navOverview: ['Overview', 'نظرة عامة'],
   navStructure: ['Structure', 'الهيكل'],
   navUsers: ['Users', 'المستخدمون'],
