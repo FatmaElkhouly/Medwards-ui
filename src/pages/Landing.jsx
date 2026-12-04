@@ -17,7 +17,7 @@ export default function Landing() {
         <div className="brand">
           <BrandMark />
           <span>
-            <span className="brand-name">MedWards</span>
+            <span className="brand-name" dir="ltr"><span className="bn-med">Med</span><span className="bn-wards">Wards</span></span>
             <span className="brand-role" style={{ display: 'block' }}>{t('byZapwards')}</span>
           </span>
         </div>

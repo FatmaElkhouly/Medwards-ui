@@ -85,7 +85,7 @@ export default function Shell({ role }) {
         <Link to={`/${role}`} className="brand">
           <BrandMark />
           <span>
-            <span className="brand-name">MedWards</span>
+            <span className="brand-name" dir="ltr"><span className="bn-med">Med</span><span className="bn-wards">Wards</span></span>
             <span className="brand-role" style={{ display: 'block' }}>{{ rep: t('salesRep'), coordinator: t('salesCoordinator'), manager: t('unitManager') }[role]}</span>
           </span>
         </Link>
