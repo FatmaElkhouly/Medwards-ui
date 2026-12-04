@@ -403,8 +403,9 @@ img.avatar { display: block; }
 .gm { display: flex; min-height: 100vh; min-height: 100dvh; background: #0C121C; color: #E6EBF2; }
 .gm a { color: inherit; }
 .gm-rail { flex: 0 0 96px; background: #080D15; border-inline-end: 1px solid #1C2636; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 6px; position: sticky; top: 0; height: 100vh; height: 100dvh; box-sizing: border-box; }
-.gm-logo { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 15px; text-decoration: none; margin-bottom: 18px; white-space: nowrap; }
+.gm-logo { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px; line-height: 20px; text-decoration: none; margin-bottom: 18px; white-space: nowrap; }
 .bn-med-w { color: #FFFFFF; }
+.gm-logo .bn-wards { color: #FF7A00; }
 .gm-nav { width: 80px; padding: 10px 0; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #A9B5C7; text-decoration: none; }
 .gm-nav:hover { background: #121A27; color: #FFFFFF; }
 .gm-nav.on { background: #18243A; color: #FFFFFF; font-weight: 700; box-shadow: inset 3px 0 0 #FF7A00; }
@@ -519,3 +520,5 @@ html[lang='ar'] .gm-table th { letter-spacing: 0; }
 .gm-btn.sm { height: 36px; padding: 0 14px; font-size: 13px; margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 700px) { .gm-form-grid { grid-template-columns: minmax(0, 1fr); } .gm-perm-row .select.sm { width: 128px; } }
+.gm-logo .bn-med-w { color: #FFFFFF; }
+.gm-logo .bn-wards { color: #FF7A00; }
