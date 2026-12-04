@@ -387,4 +387,6 @@ img.avatar { display: block; }
 .nowrap { white-space: nowrap; }
 @media (max-width: 900px) { .nowrap .xs { white-space: normal; } .calc > .kpi { flex: 1 1 100% !important; } .calc > strong { width: 100%; text-align: center; } }
 
-.sidebar-zap { text-align: center; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px; color: var(--brand); }
+.sidebar-zap { text-align: center; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 11px; line-height: 16px; color: var(--brand); }
+/* One sign-off only: the sidebar's on laptop; the page footer stays on phones, which have no sidebar. */
+@media (min-width: 901px) { .content > .zap-footer { display: none; } }
