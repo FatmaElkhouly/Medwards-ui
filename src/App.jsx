@@ -38,7 +38,7 @@ import MgrMore from './pages/manager/More.jsx';
 
 import GMShell from './pages/gm/GMShell.jsx';
 import GMStructure from './pages/gm/Structure.jsx';
-import { Overview as GMOverview, UsersPage as GMUsers, RolesPage as GMRoles } from './pages/gm/Pages.jsx';
+import { UsersPage as GMUsers, RolesPage as GMRoles } from './pages/gm/Pages.jsx';
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -92,7 +92,6 @@ export default function App() {
         </Route>
         <Route path="/gm" element={<GMShell />}>
           <Route index element={<GMStructure />} />
-          <Route path="overview" element={<GMOverview />} />
           <Route path="users" element={<GMUsers />} />
           <Route path="roles" element={<GMRoles />} />
         </Route>

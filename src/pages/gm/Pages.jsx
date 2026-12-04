@@ -1,61 +1,9 @@
 import { useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { useOutletContext } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { BRANCHES, LEVELS, MODULES, ROLES } from '../../gm.js';
 import { useG } from './GMShell.jsx';
-import { unitPeople } from './Structure.jsx';
-
-export function Overview() {
-  const { g, L, data } = useG();
-  const { branch } = useOutletContext();
-  const gm = data.gm;
-  const units = gm.units.filter((u) => branch === 'all' || u.branch === branch);
-  const unitIds = new Set(units.map((u) => u.id));
-  const users = gm.users.filter((x) => branch === 'all' || unitIds.has(x.unit) || x.branch === branch || (!x.unit && !x.branch));
-  const unassigned = gm.users.filter((x) => ['manager', 'coordinator', 'rep'].includes(x.role) && !x.unit);
-  const issues = [];
-  units.forEach((u) => {
-    const p = unitPeople(gm, u.id);
-    if (!p.manager) issues.push({ k: `m${u.id}`, text: g('unitNoManager', { unit: L(u.name) }) });
-    if (!p.coord) issues.push({ k: `c${u.id}`, text: g('unitNoCoord', { unit: L(u.name) }) });
-  });
-  unassigned.forEach((x) => issues.push({ k: x.id, text: g('userNoUnit', { name: L(x.name), role: g(`role_${x.role}`) }), to: '/gm/users' }));
-  const branchesShown = branch === 'all' ? BRANCHES : BRANCHES.filter((b) => b.id === branch);
-
-  return (
-    <>
-      <div className="gm-head"><h1>{g('overviewTitle')}</h1></div>
-      <div className="gm-stats">
-        <div className="gm-stat"><span>{g('branches')}</span><strong>{branchesShown.length}</strong></div>
-        <div className="gm-stat"><span>{g('units')}</span><strong>{units.length}</strong></div>
-        <div className="gm-stat"><span>{g('users')}</span><strong>{users.length}</strong></div>
-        <div className={`gm-stat ${unassigned.length ? 'alert' : ''}`}><span>{g('unassignedUsers')}</span><strong>{unassigned.length}</strong></div>
-      </div>
-      <div className="gm-two">
-        <section className="gm-panel">
-          <h2>{g('needsAttention')}</h2>
-          {issues.length === 0 ? <p className="gm-lead">{g('allGood')}</p> : (
-            <ul className="gm-issues">
-              {issues.map((i) => (
-                <li key={i.k}><span>{i.text}</span><Link to={i.to || '/gm'}>{g('fix')}</Link></li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="gm-panel">
-          <h2>{g('byBranch')}</h2>
-          <ul className="gm-issues">
-            {branchesShown.map((b) => {
-              const n = gm.units.filter((u) => u.branch === b.id).length;
-              const head = gm.users.find((x) => x.role === 'branch' && x.branch === b.id);
-              return <li key={b.id}><span><b>{L(b.name)}</b>{head ? ` · ${L(head.name)}` : ''}</span><span className="gm-num">{n}</span></li>;
-            })}
-          </ul>
-        </section>
-      </div>
-    </>
-  );
-}
+import UserEditor from './UserEditor.jsx';
 
 export function UsersPage() {
   const { g, L, data, actions } = useG();
@@ -63,6 +11,7 @@ export function UsersPage() {
   const gm = data.gm;
   const [role, setRole] = useState('all');
   const [q, setQ] = useState('');
+  const [editing, setEditing] = useState(null); // a user, or 'new'
   const unitOf = (id) => gm.units.find((u) => u.id === id);
   const list = gm.users.filter((x) => {
     if (role !== 'all' && x.role !== role) return false;
@@ -74,7 +23,10 @@ export function UsersPage() {
 
   return (
     <>
-      <div className="gm-head"><div><h1>{g('usersTitle')}</h1><p className="gm-lead">{g('usersLead')}</p></div></div>
+      <div className="gm-head">
+        <div><h1>{g('usersTitle')}</h1><p className="gm-lead">{g('usersLead')}</p></div>
+        <button className="gm-btn light" onClick={() => setEditing('new')}>{g('addUser')}</button>
+      </div>
       <div className="gm-filters">
         <div className="search grow">
           <Search size={18} aria-hidden="true" />
@@ -88,17 +40,22 @@ export function UsersPage() {
       <div className="gm-panel flush">
         <div className="gm-table-wrap">
           <table className="gm-table">
-            <thead><tr><th>{g('users')}</th><th>{g('role')}</th><th>{g('unit')}</th><th>{g('scope')}</th></tr></thead>
+            <thead><tr><th>{g('users')}</th><th>{g('role')}</th><th>{g('unit')}</th><th>{g('scope')}</th><th><span className="sr-only">{g('edit')}</span></th></tr></thead>
             <tbody>
               {list.map((x) => (
                 <tr key={x.id}>
-                  <td><b>{L(x.name)}</b></td>
+                  <td>
+                    <b>{L(x.name)}</b>
+                    {x.title && <span className="gm-sub">{x.title}</span>}
+                    {x.active === false && <span className="gm-pill off">{g('inactive')}</span>}
+                    {x.perms && <span className="gm-pill">{g('customAccessShort')}</span>}
+                  </td>
                   <td>
                     {x.role === 'gm' ? g('role_gm') : (
                       <select className="select sm" value={x.role} aria-label={`${g('role')} — ${L(x.name)}`}
                         onChange={(e) => {
                           const r = e.target.value;
-                          actions.gmSetUser(x.id, r === 'branch' ? { role: r, unit: null, branch: unitOf(x.unit)?.branch || 'cairo' } : { role: r, branch: null });
+                          actions.gmSetUser(x.id, r === 'branch' ? { role: r, unit: null, branch: unitOf(x.unit)?.branch || 'cairo' } : { role: r });
                         }}>
                         {ROLES.filter((r) => r !== 'gm').map((r) => <option key={r} value={r}>{g(`role_${r}`)}</option>)}
                       </select>
@@ -117,13 +74,15 @@ export function UsersPage() {
                     )}
                   </td>
                   <td className="gm-muted">{g(`scope_${x.role}`)}</td>
+                  <td><button className="gm-btn outline sm" onClick={() => setEditing(x)} aria-label={`${g('edit')} ${L(x.name)}`}>{g('edit')}</button></td>
                 </tr>
               ))}
-              {list.length === 0 && <tr><td colSpan={4} className="gm-muted">{g('noUsers')}</td></tr>}
+              {list.length === 0 && <tr><td colSpan={5} className="gm-muted">{g('noUsers')}</td></tr>}
             </tbody>
           </table>
         </div>
       </div>
+      {editing && <UserEditor user={editing === 'new' ? null : editing} onClose={() => setEditing(null)} defaultBranch={branch === 'all' ? 'cairo' : branch} />}
     </>
   );
 }

@@ -152,6 +152,10 @@ export function StoreProvider({ children }) {
         });
         notify(gmT(lang, isNew ? 'addedUnit' : 'savedUnit'));
       },
+      gmAddUser(rec) {
+        update((d) => { d.gm.users.push({ id: `x${Date.now().toString(36)}`, ...rec }); });
+        notify(gmT(lang, 'addedUser'));
+      },
       gmSetUser(id, patch) {
         update((d) => { Object.assign(d.gm.users.find((x) => x.id === id), patch); });
         notify(gmT(lang, 'savedUser'));
