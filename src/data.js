@@ -1,3 +1,4 @@
+import { gmSeed } from './gm.js';
 // Fictional sample data for the MedWards demo.
 // Every hospital, person and number below is made up. Dates are relative to the day the demo is opened.
 
@@ -267,6 +268,7 @@ export const notifications = [
 export function seed() {
   return {
     version: 5,
+    gm: gmSeed(),
     hospitals: JSON.parse(JSON.stringify(hospitals)),
     reps: JSON.parse(JSON.stringify(reps)),
     reports: JSON.parse(JSON.stringify(reports)),

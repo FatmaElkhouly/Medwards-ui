@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { seed, areas, governorates, users, COMMISSION_RATE, TARGETS, iso, today, addDays, off } from './data.js';
 import { dict } from './i18n.js';
+import { gmSeed, gmT } from './gm.js';
 
 const KEY = 'medwards-demo-v5';
 const LANG_KEY = 'medwards-demo-lang';
@@ -10,7 +11,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 5) return parsed;
+      if (parsed && parsed.version === 5) return parsed.gm ? parsed : { ...parsed, gm: gmSeed() };
     }
   } catch { /* storage unavailable */ }
   return seed();
@@ -125,6 +126,40 @@ export function StoreProvider({ children }) {
     const push = (d, n) => d.notifications.unshift({ id: uid('n'), at: todayIso, read: false, ...n });
     const actions = {
       reset() { setData(seed()); notify(t('toastReset')); },
+      gmSaveUnit({ id, name, branch, managerId, coordId, repIds }) {
+        const isNew = !id;
+        update((d) => {
+          const g = d.gm;
+          let uid2 = id;
+          if (isNew) {
+            const n = g.units.length + 1;
+            uid2 = `u${Date.now().toString(36)}`;
+            g.units.push({ id: uid2, code: `U-${String(n).padStart(2, '0')}`, branch, name });
+          } else {
+            const unitRow = g.units.find((x) => x.id === id);
+            unitRow.name = name; unitRow.branch = branch;
+          }
+          for (const [role, pick] of [['manager', managerId], ['coordinator', coordId]]) {
+            g.users.forEach((x) => { if (x.role === role && x.unit === uid2 && x.id !== pick) x.unit = null; });
+            const chosen = g.users.find((x) => x.id === pick);
+            if (chosen) chosen.unit = uid2;
+          }
+          g.users.forEach((x) => {
+            if (x.role !== 'rep') return;
+            if (repIds.includes(x.id)) x.unit = uid2;
+            else if (x.unit === uid2) x.unit = null;
+          });
+        });
+        notify(gmT(lang, isNew ? 'addedUnit' : 'savedUnit'));
+      },
+      gmSetUser(id, patch) {
+        update((d) => { Object.assign(d.gm.users.find((x) => x.id === id), patch); });
+        notify(gmT(lang, 'savedUser'));
+      },
+      gmSetPerm(module, role, level) {
+        update((d) => { d.gm.perms[module][role] = level; });
+        notify(gmT(lang, 'savedPerm'));
+      },
       setCheckin(c) { update((d) => { d.checkin = c; }); },
       addReport(r) {
         update((d) => {
