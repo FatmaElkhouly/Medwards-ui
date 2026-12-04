@@ -6,7 +6,7 @@ const S = {
   gmPoint1: ['See every branch and unit at a glance', 'عرض كل الفروع والوحدات في لمحة'],
   gmPoint2: ['Add, name and edit units', 'إضافة الوحدات وتسميتها وتعديلها'],
   gmPoint3: ['Place reps, coordinators and managers in units', 'توزيع المندوبين والمنسقين والمديرين على الوحدات'],
-  gmPoint4: ['Set each role’s permissions', 'تحديد صلاحيات كل دور'],
+  gmPoint4: ['Add users and give each one a role', 'إضافة المستخدمين وتحديد دور كل منهم'],
   add: ['Add', 'إضافة'],
   all: ['All', 'الكل'],
   back: ['Back', 'رجوع'],

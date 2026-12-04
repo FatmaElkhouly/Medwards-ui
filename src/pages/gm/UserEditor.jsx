@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Modal } from '../../components/ui.jsx';
-import { BRANCHES, LEVELS, MODULES, ROLES } from '../../gm.js';
+import { BRANCHES, ROLES } from '../../gm.js';
 import { useG } from './GMShell.jsx';
 
-// Add a new user, or edit one: name, contact, role, where they sit, status and their own access.
+// Add a new user, or edit one: name, contact, role, where they sit and status. Each role has fixed permissions.
 export default function UserEditor({ user, onClose, defaultBranch }) {
   const { g, L, data, actions } = useG();
   const gm = data.gm;
@@ -19,12 +19,10 @@ export default function UserEditor({ user, onClose, defaultBranch }) {
     branch: user?.branch || startUnit?.branch || defaultBranch,
     unit: user?.unit || '',
     active: user ? user.active !== false : true,
-    custom: Boolean(user?.perms),
-    perms: user?.perms || Object.fromEntries(MODULES.map((m) => [m.id, gm.perms[m.id][user?.role || 'rep']])),
   }));
   const [err, setErr] = useState({});
   const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setErr((e) => ({ ...e, [k]: false })); };
-  const setRole = (role) => setF((x) => ({ ...x, role, perms: x.custom ? x.perms : Object.fromEntries(MODULES.map((m) => [m.id, gm.perms[m.id][role]])) }));
+  const setRole = (role) => setF((x) => ({ ...x, role }));
   const unitsInBranch = gm.units.filter((u) => u.branch === f.branch);
   const needsUnit = ['manager', 'coordinator', 'rep'].includes(f.role);
   const roles = ROLES.filter((r) => r !== 'gm' || user?.role === 'gm');
@@ -41,7 +39,7 @@ export default function UserEditor({ user, onClose, defaultBranch }) {
       branch: f.role === 'gm' ? null : f.branch,
       unit: needsUnit && f.unit && unitsInBranch.some((u) => u.id === f.unit) ? f.unit : null,
       active: f.active,
-      perms: f.custom ? f.perms : null,
+      perms: null,
     };
     if (isNew) actions.gmAddUser(record); else actions.gmSetUser(user.id, record);
     onClose();
@@ -101,25 +99,6 @@ export default function UserEditor({ user, onClose, defaultBranch }) {
           <span><b>{g('activeAccount')}</b> — {g('activeHint')}</span>
         </label>
       </div>
-
-      <fieldset className="field gm-reps">
-        <legend className="field-label">{g('access')}</legend>
-        <div className="gm-seg" role="radiogroup" aria-label={g('access')}>
-          <label className={!f.custom ? 'on' : ''}><input type="radio" name="acc" checked={!f.custom} onChange={() => setF((x) => ({ ...x, custom: false, perms: Object.fromEntries(MODULES.map((m) => [m.id, gm.perms[m.id][x.role]])) }))} />{g('useRoleDefaults')}</label>
-          <label className={f.custom ? 'on' : ''}><input type="radio" name="acc" checked={f.custom} onChange={() => set('custom', true)} />{g('customAccess')}</label>
-        </div>
-        <div className="gm-perm-list">
-          {MODULES.map((m) => (
-            <div key={m.id} className="gm-perm-row">
-              <span>{L(m.name)}</span>
-              <select className={`select sm lvl-${f.perms[m.id]}`} value={f.perms[m.id]} disabled={!f.custom} aria-label={L(m.name)}
-                onChange={(e) => setF((x) => ({ ...x, perms: { ...x.perms, [m.id]: e.target.value } }))}>
-                {LEVELS.map((l) => <option key={l} value={l}>{g(`level_${l}`)}</option>)}
-              </select>
-            </div>
-          ))}
-        </div>
-      </fieldset>
 
       <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
         <button className="btn secondary" onClick={onClose}>{g('cancel')}</button>

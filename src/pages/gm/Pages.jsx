@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Search } from 'lucide-react';
-import { BRANCHES, LEVELS, MODULES, ROLES } from '../../gm.js';
+import { BRANCHES, ROLES } from '../../gm.js';
 import { useG } from './GMShell.jsx';
 import UserEditor from './UserEditor.jsx';
 
@@ -48,7 +48,6 @@ export function UsersPage() {
                     <b>{L(x.name)}</b>
                     {x.title && <span className="gm-sub">{x.title}</span>}
                     {x.active === false && <span className="gm-pill off">{g('inactive')}</span>}
-                    {x.perms && <span className="gm-pill">{g('customAccessShort')}</span>}
                   </td>
                   <td>
                     {x.role === 'gm' ? g('role_gm') : (
@@ -83,40 +82,6 @@ export function UsersPage() {
         </div>
       </div>
       {editing && <UserEditor user={editing === 'new' ? null : editing} onClose={() => setEditing(null)} defaultBranch={branch === 'all' ? 'cairo' : branch} />}
-    </>
-  );
-}
-
-export function RolesPage() {
-  const { g, L, data, actions } = useG();
-  const perms = data.gm.perms;
-  return (
-    <>
-      <div className="gm-head"><div><h1>{g('rolesTitle')}</h1><p className="gm-lead">{g('rolesLead')}</p></div></div>
-      <div className="gm-panel flush">
-        <div className="gm-table-wrap">
-          <table className="gm-table">
-            <thead>
-              <tr><th>{g('module')}</th>{['rep', 'coordinator', 'manager', 'branch', 'gm'].map((r) => <th key={r}>{g(`role_${r}`)}</th>)}</tr>
-            </thead>
-            <tbody>
-              {MODULES.map((m) => (
-                <tr key={m.id}>
-                  <td><b>{L(m.name)}</b></td>
-                  {['rep', 'coordinator', 'manager', 'branch', 'gm'].map((r) => (
-                    <td key={r}>
-                      <select className={`select sm lvl-${perms[m.id][r]}`} value={perms[m.id][r]} disabled={r === 'gm'}
-                        aria-label={`${L(m.name)} — ${g(`role_${r}`)}`} onChange={(e) => actions.gmSetPerm(m.id, r, e.target.value)}>
-                        {LEVELS.map((l) => <option key={l} value={l}>{g(`level_${l}`)}</option>)}
-                      </select>
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
     </>
   );
 }

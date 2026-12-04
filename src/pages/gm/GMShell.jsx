@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { Globe, Network, ShieldCheck, Users, RotateCcw } from 'lucide-react';
+import { Globe, Network, Users, RotateCcw } from 'lucide-react';
 import { useStore } from '../../store.jsx';
 import { Toast } from '../../components/ui.jsx';
 import { BRANCHES, gmT } from '../../gm.js';
@@ -8,7 +8,6 @@ import { BRANCHES, gmT } from '../../gm.js';
 const NAV = [
   { to: '/gm', end: true, icon: Network, key: 'navStructure' },
   { to: '/gm/users', icon: Users, key: 'navUsers' },
-  { to: '/gm/roles', icon: ShieldCheck, key: 'navRoles' },
 ];
 
 export function useG() {
