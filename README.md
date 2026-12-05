@@ -58,3 +58,12 @@ The two `.html` files in the root are earlier design exports and are not part of
 ## Changing the sample data
 
 Edit `src/data.js` to change hospitals, reps, numbers or names. After a change to the data, raise `version` in `seed()` and the matching check in `store.jsx` so visitors' browsers load the new data instead of their saved copy.
+
+## Free-trial form → Telegram
+
+The landing page has a "Request a free trial" form. It posts to `api/trial.js`, a Vercel function that sends each request to Telegram. Set two environment variables in Vercel (Project → Settings → Environment Variables), then redeploy:
+
+- `TELEGRAM_BOT_TOKEN` — from @BotFather
+- `TELEGRAM_CHAT_ID` — the chat that should receive requests (send your bot a message first, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`)
+
+The token stays on the server. Without these variables the form shows an error with the sales email and WhatsApp number instead.

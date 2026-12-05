@@ -522,3 +522,18 @@ html[lang='ar'] .gm-table th { letter-spacing: 0; }
 @media (max-width: 700px) { .gm-form-grid { grid-template-columns: minmax(0, 1fr); } .gm-perm-row .select.sm { width: 128px; } }
 .gm-logo .bn-med-w { color: #FFFFFF; }
 .gm-logo .bn-wards { color: #FF7A00; }
+
+/* Free-trial request form on the landing page */
+.trial { width: 100%; max-width: 760px; text-align: start; display: flex; flex-direction: column; gap: 18px; padding: 28px; scroll-margin-top: 16px; }
+.trial-head h2, .trial h2 { margin: 0 0 4px; font-size: 22px; }
+.trial-head p { margin: 0; }
+.trial-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; }
+.trial-grid .span2 { grid-column: 1 / -1; }
+.trial-grid textarea { height: auto; min-height: 88px; padding-top: 10px; resize: vertical; }
+.trial-actions { display: flex; justify-content: flex-end; }
+.trial-actions .btn { gap: 8px; min-width: 180px; }
+.trial-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.trial-ok { color: var(--green); }
+.trial[aria-live] { align-items: center; text-align: center; }
+@media (max-width: 640px) { .trial { padding: 20px; } .trial-grid { grid-template-columns: minmax(0, 1fr); } .trial-actions .btn { width: 100%; } }
+@media (max-width: 480px) { .landing-top { flex-wrap: wrap; } .landing-top > .row { margin-inline-start: auto; } }
