@@ -62,7 +62,7 @@ export default function RepMore() {
             { to: '/rep/performance', icon: TrendingUp, title: t('myPerformance'), sub: t('pctOfTarget', { n: s.target }) },
             { to: '/rep/notifications', icon: Bell, title: t('notifications'), sub: t('nNew', { n: unread }) },
           ]} />
-          <button className="btn danger" onClick={() => nav('/')}><LogOut size={18} />{t('signOut')}</button>
+          <button className="btn danger" onClick={() => nav('/demo')}><LogOut size={18} />{t('signOut')}</button>
         </div>
       </div>
     </Page>

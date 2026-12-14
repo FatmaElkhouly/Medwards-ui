@@ -47,7 +47,7 @@ export default function MgrMore() {
             { to: '/manager/commissions', icon: Wallet, title: t('navCommissions'), sub: fmtMoney(u.commission) },
             { to: '/manager/notifications', icon: Bell, title: t('notifications'), sub: t('nNew', { n: unread }) },
           ]} />
-          <button className="btn danger" onClick={() => nav('/')}><LogOut size={18} />{t('signOut')}</button>
+          <button className="btn danger" onClick={() => nav('/demo')}><LogOut size={18} />{t('signOut')}</button>
         </div>
       </div>
     </Page>

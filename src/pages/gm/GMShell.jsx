@@ -32,7 +32,7 @@ export default function GMShell() {
       <div className="gm-main">
         <div className="gm-ribbon">
           <span className="hide-mobile">{g('demoRibbon')}</span>
-          <Link to="/">{g('switchRole')}</Link>
+          <Link to="/demo">{g('switchRole')}</Link>
           <button onClick={() => { if (window.confirm(t('confirmReset'))) actions.reset(); }}><RotateCcw size={12} style={{ verticalAlign: -2, marginInlineEnd: 4 }} />{t('resetDemo')}</button>
         </div>
         <header className="gm-top">

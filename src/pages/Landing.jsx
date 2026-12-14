@@ -16,13 +16,13 @@ export default function Landing() {
   return (
     <div className="landing">
       <div className="landing-top">
-        <div className="brand">
+        <Link to="/" className="brand" style={{ textDecoration: 'none', color: 'inherit' }} aria-label="MedWards home">
           <BrandMark />
           <span>
             <span className="brand-name" dir="ltr"><span className="bn-med">Med</span><span className="bn-wards">Wards</span></span>
             <span className="brand-role" style={{ display: 'block' }}>{t('byZapwards')}</span>
           </span>
-        </div>
+        </Link>
         <div className="row" style={{ gap: 10 }}>
           <a className="btn sm" href="#trial">{t('trialCta')}</a>
           <LangToggle />

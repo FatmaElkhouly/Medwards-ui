@@ -29,7 +29,7 @@ export default function CoordMore() {
             { to: '/coordinator/hospitals', icon: Building2, title: t('hospitalsDatabase'), sub: t('hospitalsSub', { n: data.hospitals.length, m: noPhoto }) },
             { to: '/coordinator/notifications', icon: Bell, title: t('notifications'), sub: t('nNew', { n: unread }) },
           ]} />
-          <button className="btn danger" onClick={() => nav('/')}><LogOut size={18} />{t('signOut')}</button>
+          <button className="btn danger" onClick={() => nav('/demo')}><LogOut size={18} />{t('signOut')}</button>
         </div>
       </div>
     </Page>

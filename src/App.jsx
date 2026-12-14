@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Shell from './components/Shell.jsx';
+import Home from './pages/home/Home.jsx';
 import Landing from './pages/Landing.jsx';
 import Notifications from './pages/Notifications.jsx';
 
@@ -51,7 +52,8 @@ export default function App() {
     <>
       <ScrollTop />
       <Routes>
-        <Route path="/" element={<Landing />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/demo" element={<Landing />} />
         <Route path="/rep" element={<Shell role="rep" />}>
           <Route index element={<RepHome />} />
           <Route path="check-in" element={<CheckIn />} />

@@ -112,7 +112,7 @@ export default function Shell({ role }) {
       <div className="main">
         <div className="demo-ribbon">
           <span className="hide-mobile">{t('demoRibbon')}</span><span className="only-mobile">{t('demoShort')}</span>
-          <Link to="/">{t('switchRole')}</Link>
+          <Link to="/demo">{t('switchRole')}</Link>
           <button onClick={() => { if (confirmReset(t)) actions.reset(); }}><RotateCcw size={12} style={{ verticalAlign: -2, marginInlineEnd: 4 }} />{t('resetDemo')}</button>
         </div>
         <Outlet />
