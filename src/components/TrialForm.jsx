@@ -4,8 +4,8 @@ import { useStore } from '../store.jsx';
 
 const EMPTY = { name: '', company: '', title: '', phone: '', email: '', reps: '', city: '', message: '', website: '' };
 
-// Free-trial request form. Sends to /api/trial, which forwards it to Telegram.
-export default function TrialForm() {
+// Quotation request form. Sends to /api/trial, which forwards it to Telegram.
+export default function TrialForm({ source = 'demo', titleId }) {
   const { t, lang } = useStore();
   const [f, setF] = useState(EMPTY);
   const [err, setErr] = useState({});
@@ -26,7 +26,7 @@ export default function TrialForm() {
     }
     setState('sending');
     try {
-      const r = await fetch('/api/trial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, lang }) });
+      const r = await fetch('/api/trial', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, lang, source }) });
       const out = await r.json().catch(() => ({}));
       setState(r.ok && out.ok ? 'sent' : 'failed');
     } catch {
@@ -64,7 +64,7 @@ export default function TrialForm() {
   return (
     <section id="trial" className="trial card">
       <div className="trial-head">
-        <h2>{t('trialTitle')}</h2>
+        <h2 id={titleId}>{t('trialTitle')}</h2>
         <p className="muted">{t('trialLead')}</p>
       </div>
       <form className="trial-grid" onSubmit={submit} noValidate>

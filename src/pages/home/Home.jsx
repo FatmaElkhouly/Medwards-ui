@@ -1,8 +1,9 @@
 // MedWards public home page, ported from the "MedWards Medical Sales Homepage" Figma Make file.
 // Every "Start free demo" button opens the demo (/demo). English and Arabic share the demo's language setting.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../../store.jsx';
+import TrialForm from '../../components/TrialForm.jsx';
 import './home.css';
 
 function Icon({ name, size = 20 }) {
@@ -13,6 +14,8 @@ function Icon({ name, size = 20 }) {
     headset: (<><path d="M4 13v-1a8 8 0 0 1 16 0v1" /><rect x="3" y="13" width="4" height="6" rx="1.5" /><rect x="17" y="13" width="4" height="6" rx="1.5" /></>),
     mail: (<><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>),
     menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+    close: <path d="m6 6 12 12M18 6 6 18" />,
+    globe: (<><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></>),
     pin: (<><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12Z" /><path d="M12 7v6M9 10h6" /></>),
     users: (<><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.5a3.5 3.5 0 0 1 0 6M18.5 20a6 6 0 0 0-2.5-4.9" /></>),
     warning: (<><circle cx="12" cy="12" r="9" /><path d="M12 8v5M12 17h.01" /></>),
@@ -42,10 +45,40 @@ const ROLES = [
   { en: ['Sales manager', 'A company-wide view of sales, proposals, performance and commissions.'], ar: ['مدير المبيعات', 'رؤية شاملة للمبيعات والعروض والأداء والعمولات على مستوى الشركة.'] },
 ];
 
+function QuoteModal({ onClose, ar }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const prevFocus = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    ref.current?.querySelector('input')?.focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Tab') return;
+      const els = ref.current?.querySelectorAll('button:not([disabled]), input:not([tabindex="-1"]), select, textarea, a[href]');
+      if (!els?.length) return;
+      const first = els[0]; const last = els[els.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prevOverflow; prevFocus?.focus?.(); };
+  }, [onClose]);
+  return (
+    <div className="mw-shade" onMouseDown={onClose}>
+      <div ref={ref} className="mw-modal" role="dialog" aria-modal="true" aria-labelledby="mw-quote-title" onMouseDown={(e) => e.stopPropagation()}>
+        <button className="mw-modal-close" onClick={onClose} aria-label={ar ? 'إغلاق' : 'Close'}><Icon name="close" /></button>
+        <TrialForm source="home" titleId="mw-quote-title" />
+      </div>
+    </div>
+  );
+}
+
 export default function Home() {
   const { lang, setLang } = useStore();
   const ar = lang === 'ar';
   const [menuOpen, setMenuOpen] = useState(false);
+  const [quoteOpen, setQuoteOpen] = useState(false);
 
   useEffect(() => {
     const prev = document.title;
@@ -85,8 +118,8 @@ export default function Home() {
             <div className={menuOpen ? 'mw-nav-links open' : 'mw-nav-links'}>
               {nav.map(([href, label]) => <a href={href} key={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
             </div>
-            <button className="mw-lang" onClick={() => setLang(ar ? 'en' : 'ar')} aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}>
-              {ar ? 'EN' : 'العربية'}
+            <button className="mw-lang" onClick={() => setLang(ar ? 'en' : 'ar')} aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'} lang={ar ? 'en' : 'ar'}>
+              <Icon name="globe" size={16} /><span>{ar ? 'EN' : 'ع'}</span>
             </button>
             <DemoButton>{demoLabel}</DemoButton>
             <button className="mw-menu-toggle" onClick={() => setMenuOpen(!menuOpen)} aria-label={ar ? 'فتح القائمة' : 'Toggle navigation'} aria-expanded={menuOpen}>
@@ -109,7 +142,7 @@ export default function Home() {
             </p>
             <div className="mw-hero-buttons">
               <DemoButton arrow>{demoLabel}</DemoButton>
-              <a className="mw-button mw-button-secondary" href="#contact">{ar ? 'اطلب عرض سعر' : 'Request a quotation'}</a>
+              <button type="button" className="mw-button mw-button-secondary" onClick={() => setQuoteOpen(true)}>{ar ? 'اطلب عرض سعر' : 'Request a quotation'}</button>
             </div>
             <div className="mw-hero-checks">
               {(ar ? ['زيارات موثقة بالموقع', 'لوحات أداء تلقائية', 'المهام والمتابعات'] : ['GPS-verified visits', 'Automatic dashboards', 'Tasks and follow-ups'])
@@ -343,6 +376,7 @@ export default function Home() {
           </div>
         </div>
       </footer>
+      {quoteOpen && <QuoteModal ar={ar} onClose={() => setQuoteOpen(false)} />}
     </div>
   );
 }

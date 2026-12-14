@@ -1,4 +1,4 @@
-// Vercel serverless function: receives the free-trial form and forwards it to Telegram.
+// Vercel serverless function: receives the quotation request form and forwards it to Telegram.
 // Needs two environment variables set in Vercel (Project → Settings → Environment Variables):
 //   TELEGRAM_BOT_TOKEN — the token BotFather gives you
 //   TELEGRAM_CHAT_ID   — your chat id (or a group's id) where requests should arrive
@@ -45,9 +45,10 @@ export default async function handler(req, res) {
   if (!token || !chatId) return res.status(500).json({ ok: false, error: 'not_configured' });
 
   const when = new Date().toLocaleString('en-GB', { timeZone: 'Africa/Cairo', dateStyle: 'medium', timeStyle: 'short' });
-  const lines = ['New MedWards free-trial request', ''];
+  const lines = ['New MedWards quotation request', ''];
   for (const [key, f] of Object.entries(FIELDS)) if (data[key]) lines.push(`${f.label}: ${data[key]}`);
-  lines.push('', `Language: ${body.lang === 'ar' ? 'Arabic' : 'English'}`, `Received: ${when} (Cairo)`);
+  const source = body.source === 'home' ? 'Home page' : 'Demo page';
+  lines.push('', `Sent from: ${source}`, `Language: ${body.lang === 'ar' ? 'Arabic' : 'English'}`, `Received: ${when} (Cairo)`);
 
   try {
     const tg = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
