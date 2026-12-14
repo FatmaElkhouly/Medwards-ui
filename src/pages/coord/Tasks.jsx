@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TasksFromGeneral } from '../general/Tasks.jsx';
 import { Plus } from 'lucide-react';
 import { useStore } from '../../store.jsx';
 import { Empty, Field, Modal, Page } from '../../components/ui.jsx';
@@ -56,6 +57,7 @@ export default function CoordTasks() {
   const list = tab === 'pending' ? pending : done;
   return (
     <Page title={t('navTasks')} actions={<button className="btn sm only-mobile" onClick={() => setMobileAdd(true)}><Plus size={16} /></button>}>
+      <TasksFromGeneral me="c1" />
       <div className="cols left">
         <div className="card hide-mobile">
           <div className="card-head"><h2>{t('addATask')}</h2></div>

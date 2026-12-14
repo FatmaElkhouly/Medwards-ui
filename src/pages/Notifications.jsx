@@ -8,7 +8,7 @@ const ICONS = { comment: MessageSquare, task: CheckSquare, plan: CalendarCheck, 
 export default function Notifications({ role }) {
   const { t, L, data, relDay, actions } = useStore();
   const nav = useNavigate();
-  const me = { rep: 'r1', coordinator: 'c1', manager: 'm1' }[role];
+  const me = { rep: 'r1', coordinator: 'c1', manager: 'm1', general: 'g1' }[role];
   const list = data.notifications.filter((n) => n.to === me);
   const fresh = list.filter((n) => !n.read);
   const old = list.filter((n) => n.read);

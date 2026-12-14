@@ -5,6 +5,7 @@ import { useStore } from '../../store.jsx';
 import { Avatar, Empty, Modal, Page } from '../../components/ui.jsx';
 import { DueBadge } from '../rep/Tasks.jsx';
 import { AddTaskForm } from '../coord/Tasks.jsx';
+import { TasksFromGeneral } from '../general/Tasks.jsx';
 
 export default function MgrTasks() {
   const { t, L, data, hosp, rep, personName, todayIso, photoOf } = useStore();
@@ -23,6 +24,7 @@ export default function MgrTasks() {
   const labels = { all: 'all', pending: 'pendingWord', overdue: 'overdueWord', done: 'doneWord' };
   return (
     <Page title={t('navTasks')} actions={<button className="btn sm only-mobile" onClick={() => setMobileAdd(true)}><Plus size={16} /></button>}>
+      <TasksFromGeneral me="m1" />
       <div className="cols">
         <div className="card">
           <div className="card-head">

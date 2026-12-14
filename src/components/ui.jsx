@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useId, isValidElement, cloneElement } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Bell, Check as CheckIcon, CheckCircle2, ImageIcon, Info, MapPin, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useStore } from '../store.jsx';
+import { useStore, GM_PERSON } from '../store.jsx';
 
 export function BrandMark({ size = 36 }) {
   return (
@@ -32,14 +32,15 @@ export function ZapwardsFooter() {
   return <div className="zap-footer" dir="ltr">by Zapwards</div>;
 }
 
-export const ROLE_USER = { rep: 'r1', coordinator: 'c1', manager: 'm1' };
+export const ROLE_USER = { rep: 'r1', coordinator: 'c1', manager: 'm1', general: 'g1' };
 export function roleOf(pathname) {
-  return pathname.startsWith('/coordinator') ? 'coordinator' : pathname.startsWith('/manager') ? 'manager' : 'rep';
+  return pathname.startsWith('/coordinator') ? 'coordinator' : pathname.startsWith('/manager') ? 'manager' : pathname.startsWith('/general') ? 'general' : 'rep';
 }
 /** Name, initials, title and photo of whoever is signed in for a role. */
 export function useMe(role) {
   const { t, L, rep, coordinator, manager, photoOf } = useStore();
   if (role === 'rep') { const r = rep('r1'); return { id: 'r1', name: L(r.name), initials: L(r.initials), title: t('salesRep'), photo: photoOf('r1') }; }
+  if (role === 'general') return { id: 'g1', name: L(GM_PERSON.name), initials: L(GM_PERSON.initials), title: t('generalManager'), photo: photoOf('g1') };
   if (role === 'manager') return { id: 'm1', name: L(manager.name), initials: L(manager.initials), title: t('unitManager'), photo: photoOf('m1') };
   return { id: 'c1', name: L(coordinator.name), initials: L(coordinator.initials), title: t('salesCoordinator'), photo: photoOf('c1') };
 }
@@ -81,10 +82,18 @@ export function Bars({ values, labels, nowIndex, format }) {
 
 export function Field({ label, required, hint, error, children, className }) {
   const { t } = useStore();
+  const autoId = useId();
+  // Link the label to a single input/select/textarea so screen readers announce it.
+  let control = children;
+  let forId;
+  if (isValidElement(children) && ['input', 'select', 'textarea'].includes(children.type)) {
+    forId = children.props.id || `f${autoId.replace(/:/g, '')}`;
+    if (!children.props.id) control = cloneElement(children, { id: forId });
+  }
   return (
     <div className={`field ${className || ''}`}>
-      {label && <label>{label}{required && <span className="req"> *</span>}{required === false && <span className="muted"> ({t('optional')})</span>}</label>}
-      {children}
+      {label && <label htmlFor={forId}>{label}{required && <span className="req"> *</span>}{required === false && <span className="muted"> ({t('optional')})</span>}</label>}
+      {control}
       {error ? <span className="err">{error}</span> : hint ? <span className="hint">{hint}</span> : null}
     </div>
   );

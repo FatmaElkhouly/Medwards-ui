@@ -38,6 +38,14 @@ import MgrCommissions from './pages/manager/Commissions.jsx';
 import MgrMore from './pages/manager/More.jsx';
 
 import GMShell from './pages/gm/GMShell.jsx';
+import { GeneralLayout } from './pages/general/shared.jsx';
+import GeneralDashboard from './pages/general/Dashboard.jsx';
+import GeneralTeams from './pages/general/Teams.jsx';
+import GeneralReports from './pages/general/Reports.jsx';
+import GeneralPurchaseOrders from './pages/general/PurchaseOrders.jsx';
+import GeneralTasks from './pages/general/Tasks.jsx';
+import GeneralCommissions from './pages/general/Commissions.jsx';
+import GeneralMore from './pages/general/More.jsx';
 import GMStructure from './pages/gm/Structure.jsx';
 import { UsersPage as GMUsers } from './pages/gm/Pages.jsx';
 
@@ -91,6 +99,16 @@ export default function App() {
           <Route path="commissions" element={<MgrCommissions />} />
           <Route path="notifications" element={<Notifications role="manager" />} />
           <Route path="more" element={<MgrMore />} />
+        </Route>
+        <Route path="/general" element={<GeneralLayout />}>
+          <Route index element={<GeneralDashboard />} />
+          <Route path="teams" element={<GeneralTeams />} />
+          <Route path="reports" element={<GeneralReports />} />
+          <Route path="purchase-orders" element={<GeneralPurchaseOrders />} />
+          <Route path="tasks" element={<GeneralTasks />} />
+          <Route path="commissions" element={<GeneralCommissions />} />
+          <Route path="notifications" element={<Notifications role="general" />} />
+          <Route path="more" element={<GeneralMore />} />
         </Route>
         <Route path="/gm" element={<GMShell />}>
           <Route index element={<GMStructure />} />

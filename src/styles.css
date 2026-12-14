@@ -383,8 +383,8 @@ html[lang='ar'] .table th { letter-spacing: 0; }
 .avatar.xl { width: 120px; height: 120px; font-size: 34px; box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--brand); }
 img.avatar { display: block; }
 .zap-footer { text-align: center; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 14px; color: var(--brand); padding: 8px 0 4px; }
-.roles { grid-template-columns: repeat(4, minmax(0, 300px)); }
-@media (max-width: 1320px) { .roles { grid-template-columns: repeat(2, minmax(0, 380px)); } }
+.roles { grid-template-columns: repeat(3, minmax(0, 340px)); }
+@media (max-width: 1100px) { .roles { grid-template-columns: repeat(2, minmax(0, 380px)); } }
 @media (max-width: 760px) { .roles { grid-template-columns: minmax(0, 420px); } }
 
 .nowrap { white-space: nowrap; }
@@ -545,3 +545,19 @@ html[lang='ar'] .gm-table th { letter-spacing: 0; }
 .landing-contact a:hover { color: var(--brand-deep); }
 .landing-contact a svg { color: var(--brand); flex: none; }
 .landing-contact a .muted { font-weight: 400; }
+
+/* General manager portal */
+.scope-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+.scope-bar .select { width: 260px; max-width: 100%; }
+.branch-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.branch-card { display: flex; flex-direction: column; gap: 8px; text-align: start; font: inherit; color: inherit; cursor: pointer; }
+.branch-card h2 { margin: 0; }
+.branch-card:hover { border-color: var(--brand); }
+.unit-bar { display: flex; flex-direction: column; gap: 6px; width: 100%; padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; text-align: start; cursor: pointer; }
+.unit-bar-track { height: 10px; border-radius: 5px; background: var(--bg); overflow: hidden; }
+.unit-bar-track i { display: block; height: 100%; border-radius: 5px; background: var(--brand); }
+.unit-bar:hover .unit-bar-track i { background: var(--brand-deep); }
+.split-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--bg); }
+.split-bar .q { background: var(--green); }
+.split-bar .l { background: #c9d3e0; }
+@media (max-width: 900px) { .branch-grid { grid-template-columns: minmax(0, 1fr); } .scope-bar .select { width: 100%; } }

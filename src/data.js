@@ -269,6 +269,7 @@ export function seed() {
   return {
     version: 5,
     gm: gmSeed(),
+    gmTasks: gmTasksSeed(),
     hospitals: JSON.parse(JSON.stringify(hospitals)),
     reps: JSON.parse(JSON.stringify(reps)),
     reports: JSON.parse(JSON.stringify(reports)),
@@ -280,4 +281,13 @@ export function seed() {
     photos: {},
     evalDelta: {},
   };
+}
+
+/** Tasks the general manager has already given, for the General Manager portal. */
+export function gmTasksSeed() {
+  return [
+    { id: 'gt1', to: 'm4', unit: 'u4', title: b('Send the Q1 sales plan for the Orthopedics Unit', 'إرسال خطة مبيعات الربع الأول لوحدة العظام'), due: off(3), notes: '', assignedOn: off(-2), done: false },
+    { id: 'gt2', to: 'c2', unit: 'u2', title: b('Add the GPS locations of the new oncology centers', 'إضافة مواقع GPS لمراكز الأورام الجديدة'), due: off(1), notes: '', assignedOn: off(-3), done: false },
+    { id: 'gt3', to: 'r12', unit: 'u5', title: b('Visit Andalusia Hospital about the ICU tender', 'زيارة مستشفى أندلسية بخصوص مناقصة العناية المركزة'), due: off(-2), notes: '', assignedOn: off(-6), done: true, doneOn: off(-3) },
+  ];
 }

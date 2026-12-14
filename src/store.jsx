@@ -2,6 +2,9 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { seed, areas, governorates, users, COMMISSION_RATE, TARGETS, iso, today, addDays, off } from './data.js';
 import { dict } from './i18n.js';
 import { gmSeed, gmT } from './gm.js';
+import { gmTasksSeed } from './data.js';
+
+export const GM_PERSON = { id: 'g1', name: { en: 'Hany Mostafa', ar: 'هاني مصطفى' }, initials: { en: 'HM', ar: 'هم' } };
 
 const KEY = 'medwards-demo-v5';
 const LANG_KEY = 'medwards-demo-lang';
@@ -11,7 +14,7 @@ function load() {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.version === 5) return parsed.gm ? parsed : { ...parsed, gm: gmSeed() };
+      if (parsed && parsed.version === 5) return { ...parsed, gm: parsed.gm || gmSeed(), gmTasks: parsed.gmTasks || gmTasksSeed() };
     }
   } catch { /* storage unavailable */ }
   return seed();
@@ -85,7 +88,7 @@ export function StoreProvider({ children }) {
     const hospPlace = (h) => { const a = area(h.area); return `${L(gov(a.gov).name)} › ${L(a.name)}`; };
     const coordinator = users.coordinator;
     const manager = users.manager;
-    const personName = (by) => (by === 'coord' ? L(coordinator.name) : by === 'manager' ? L(manager.name) : L(rep(by)?.name));
+    const personName = (by) => (by === 'coord' ? L(coordinator.name) : by === 'manager' ? L(manager.name) : by === 'general' ? L(GM_PERSON.name) : L(rep(by)?.name));
     const since30 = off(-30);
     /** Purchase orders recorded in the last 30 days (the "this month" period for targets). */
     const recentPos = (repId) => data.proposals.filter((p) => p.status === 'po' && p.poDate && p.poDate >= since30 && (!repId || p.rep === repId));
@@ -225,7 +228,31 @@ export function StoreProvider({ children }) {
           d.notifications.unshift({ id: uid('n'), to: p.rep, type: 'proposal', text: { en: `New proposal uploaded: ${p.title}`, ar: `تم رفع عرض سعر جديد: ${p.title}` }, sub: h.name, at: todayIso, read: false, link: '/rep/proposals' });
         });
       },
-      toggleTask(id) { update((d) => { const x = d.tasks.find((k) => k.id === id); x.done = !x.done; x.doneOn = x.done ? todayIso : null; }); },
+      // General manager gives a task to anyone in the company. Demo users (the Cardiology Unit) get it in their own portal.
+      gmAssignTask({ to, unit, title, due, notes }) {
+        update((d) => {
+          const id = uid('gt');
+          const task = { id, to, unit, title: { en: title, ar: title }, due, notes, assignedOn: todayIso, done: false };
+          if (d.reps.some((r) => r.id === to)) {
+            const tid = uid('t');
+            d.tasks.unshift({ id: tid, rep: to, title, hospital: null, due, notes, by: 'general', done: false, assignedOn: todayIso });
+            task.liveTaskId = tid;
+          }
+          d.gmTasks.unshift(task);
+          const link = { c1: '/coordinator/tasks', m1: '/manager/tasks' }[to] || '/rep/tasks';
+          if (['c1', 'm1'].includes(to) || d.reps.some((r) => r.id === to)) {
+            push(d, { to, type: 'task', text: { en: `New task: ${title}`, ar: `مهمة جديدة: ${title}` }, sub: { en: `From ${GM_PERSON.name.en}`, ar: `من ${GM_PERSON.name.ar}` }, link });
+          }
+        });
+      },
+      gmTaskToggle(id) {
+        update((d) => {
+          const x = d.gmTasks.find((k) => k.id === id); if (!x) return;
+          x.done = !x.done; x.doneOn = x.done ? todayIso : null;
+          if (x.liveTaskId) { const lt = d.tasks.find((k) => k.id === x.liveTaskId); if (lt) { lt.done = x.done; lt.doneOn = x.doneOn; } }
+        });
+      },
+      toggleTask(id) { update((d) => { const x = d.tasks.find((k) => k.id === id); x.done = !x.done; x.doneOn = x.done ? todayIso : null; const g = d.gmTasks?.find((k) => k.liveTaskId === id); if (g) { g.done = x.done; g.doneOn = x.doneOn; } }); },
       addTask(task, by = 'coord') {
         update((d) => {
           d.tasks.unshift({ id: uid('t'), done: false, assignedOn: todayIso, by, ...task });

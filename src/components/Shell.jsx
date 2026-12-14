@@ -3,6 +3,7 @@ import {
   Bell, Building2, CalendarDays, CheckSquare, ClipboardList, FileText, Home, LayoutDashboard,
   MapPin, MapPinned, MoreHorizontal, Upload, Users, Wallet, TrendingUp, RotateCcw, Receipt,
 } from 'lucide-react';
+import { BRANCHES } from '../gm.js';
 import { useStore } from '../store.jsx';
 import { BrandMark, Toast } from './ui.jsx';
 import { unit, weekStart } from '../data.js';
@@ -39,6 +40,14 @@ export const NAV = {
     { to: '/manager/purchase-orders', icon: Receipt, key: 'navPurchaseOrders' },
     { to: '/manager/commissions', icon: Wallet, key: 'navCommissions' },
   ],
+  general: [
+    { to: '/general', end: true, icon: LayoutDashboard, key: 'navDashboard' },
+    { to: '/general/teams', icon: Users, key: 'navTeamsPerformance' },
+    { to: '/general/reports', icon: FileText, key: 'navReports' },
+    { to: '/general/purchase-orders', icon: Receipt, key: 'navPurchaseOrders' },
+    { to: '/general/tasks', icon: ClipboardList, key: 'navTasks' },
+    { to: '/general/commissions', icon: Wallet, key: 'navCommissions' },
+  ],
 };
 
 const BOTTOM = {
@@ -63,12 +72,19 @@ const BOTTOM = {
     { to: '/manager/plans', icon: CalendarDays, key: 'navPlanShort' },
     { to: '/manager/more', icon: MoreHorizontal, key: 'navMore', match: ['/manager/more', '/manager/proposals', '/manager/tasks', '/manager/purchase-orders', '/manager/commissions', '/manager/notifications'] },
   ],
+  general: [
+    { to: '/general', end: true, icon: Home, key: 'navHome' },
+    { to: '/general/teams', icon: Users, key: 'navTeamsShort' },
+    { to: '/general/reports', icon: FileText, key: 'navReports' },
+    { to: '/general/purchase-orders', icon: Receipt, key: 'navPosShort' },
+    { to: '/general/more', icon: MoreHorizontal, key: 'navMore', match: ['/general/more', '/general/tasks', '/general/commissions', '/general/notifications'] },
+  ],
 };
 
 export default function Shell({ role }) {
   const { t, L, data, actions, todayIso, addDays } = useStore();
   const { pathname } = useLocation();
-  const me = { rep: 'r1', coordinator: 'c1', manager: 'm1' }[role];
+  const me = { rep: 'r1', coordinator: 'c1', manager: 'm1', general: 'g1' }[role];
   const nextWeek = addDays(weekStart(todayIso), 7);
   const counts = {
     navTasks: role === 'rep' ? data.tasks.filter((x) => x.rep === 'r1' && !x.done).length : 0,
@@ -86,7 +102,7 @@ export default function Shell({ role }) {
           <BrandMark />
           <span>
             <span className="brand-name" dir="ltr"><span className="bn-med">Med</span><span className="bn-wards">Wards</span></span>
-            <span className="brand-role" style={{ display: 'block' }}>{{ rep: t('salesRep'), coordinator: t('salesCoordinator'), manager: t('unitManager') }[role]}</span>
+            <span className="brand-role" style={{ display: 'block' }}>{{ rep: t('salesRep'), coordinator: t('salesCoordinator'), manager: t('unitManager'), general: t('generalManager') }[role]}</span>
           </span>
         </Link>
         <nav className="nav">
@@ -102,10 +118,17 @@ export default function Shell({ role }) {
             {unread > 0 && <span className="count badge orange">{unread}</span>}
           </NavLink>
         </nav>
+        {role === 'general' ? (
+          <div className="unit-card">
+            <strong>{t('wholeCompany')}</strong>
+            <span>{t('nBranchesNUnits', { b: BRANCHES.length, u: data.gm.units.length })}</span>
+          </div>
+        ) : (
         <div className="unit-card">
           <strong>{L(unit.name)}</strong>
           <span>{role === 'rep' ? t('reportsTo', { name: t('managerName') }) : role === 'manager' ? t('unitSummaryCoord', { n: data.reps.length, name: t('coordName') }) : t('unitSummary', { n: data.reps.length, name: t('managerName') })}</span>
         </div>
+        )}
         <div className="sidebar-zap" dir="ltr">by Zapwards</div>
       </aside>
 
