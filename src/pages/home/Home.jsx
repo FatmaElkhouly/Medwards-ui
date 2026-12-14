@@ -362,7 +362,7 @@ export default function Home() {
           </div>
           <div className="mw-contact-card">
             <h3>{ar ? 'تواصل معنا للحصول على عرض سعر' : 'Contact us for a quotation'}</h3>
-            <a href="mailto:sales@zapwards.com"><Icon name="mail" size={22} /><strong>sales@zapwards.com</strong></a>
+            <a href="mailto:fatmaelkhouly@zapwards.com"><Icon name="mail" size={22} /><strong>fatmaelkhouly@zapwards.com</strong></a>
             <a href="https://wa.me/201108141289" target="_blank" rel="noreferrer">
               <Icon name="whatsapp" size={22} />
               <span><strong>0110 814 1289</strong><small>{ar ? 'اتصال أو واتساب' : 'Call or WhatsApp'}</small></span>

@@ -110,7 +110,7 @@ const S = {
   trialEmailErr: ['Enter a valid email, or leave it empty', 'أدخل بريدًا صحيحًا أو اتركه فارغًا'],
   trialSubmit: ['Send request', 'إرسال الطلب'],
   trialSending: ['Sending…', 'جارٍ الإرسال…'],
-  trialFailed: ['We couldn’t send your request. Please try again, or email sales@zapwards.com or WhatsApp 0110 814 1289.', 'تعذّر إرسال طلبك. حاول مرة أخرى، أو راسلنا على sales@zapwards.com أو واتساب 0110 814 1289.'],
+  trialFailed: ['We couldn’t send your request. Please try again, or email fatmaelkhouly@zapwards.com or WhatsApp 0110 814 1289.', 'تعذّر إرسال طلبك. حاول مرة أخرى، أو راسلنا على fatmaelkhouly@zapwards.com أو واتساب 0110 814 1289.'],
   trialThanksTitle: ['Thank you — we got your request', 'شكرًا لك — وصلنا طلبك'],
   trialThanksBody: ['Our sales team will contact you soon with your quotation.', 'سيتواصل معك فريق المبيعات قريبًا بعرض السعر.'],
   trialAnother: ['Send another request', 'إرسال طلب آخر'],
