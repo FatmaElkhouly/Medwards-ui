@@ -182,7 +182,7 @@ export function StoreProvider({ children }) {
       addComment(reportId, text, by) {
         update((d) => {
           const r = d.reports.find((x) => x.id === reportId);
-          const who = by === 'coord' ? coordinator : manager;
+          const who = by === 'coord' ? coordinator : by === 'general' ? GM_PERSON : manager;
           r.comments.push({ id: uid('cm'), by, role: by, name: who.name, at: todayIso, text });
           const h = d.hospitals.find((x) => x.id === r.hospital);
           push(d, { to: r.rep, type: 'comment', text: { en: `${who.name.en} commented: "${text}"`, ar: `علّق ${who.name.ar}: "${text}"` }, sub: h.name, link: '/rep/reports' });
@@ -243,6 +243,13 @@ export function StoreProvider({ children }) {
           if (['c1', 'm1'].includes(to) || d.reps.some((r) => r.id === to)) {
             push(d, { to, type: 'task', text: { en: `New task: ${title}`, ar: `مهمة جديدة: ${title}` }, sub: { en: `From ${GM_PERSON.name.en}`, ar: `من ${GM_PERSON.name.ar}` }, link });
           }
+        });
+      },
+      // General manager comment on a sample report from another unit (kept apart from the live reports).
+      gmComment(reportId, text) {
+        update((d) => {
+          d.gmComments ||= {};
+          (d.gmComments[reportId] ||= []).push({ id: uid('cm'), by: 'general', role: 'general', name: GM_PERSON.name, at: todayIso, text });
         });
       },
       gmTaskToggle(id) {

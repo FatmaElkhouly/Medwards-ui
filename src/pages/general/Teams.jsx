@@ -1,28 +1,51 @@
+import { useState } from 'react';
 import { useStore } from '../../store.jsx';
 import { Avatar, Badge, Meter, Page } from '../../components/ui.jsx';
-import { branchName } from '../../company.js';
+import { branchName, yearsFor } from '../../company.js';
 import { ScopePicker, useCompany, useScope, useScopeLabel } from './shared.jsx';
 
 export default function GeneralTeams() {
-  const { t, L, fmtMoney, photoOf } = useStore();
+  const { t, L, lang, fmtMoney, photoOf, todayIso } = useStore();
   const c = useCompany();
   const { scope, setScope } = useScope();
   const label = useScopeLabel();
-  const one = scope.unit !== 'all' ? c.units[0] : null;
+  const [ty, tm] = todayIso.split('-').map(Number);
+  const years = yearsFor(todayIso);
+  const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(ty, tm - 1 - i, 15); return { y: d.getFullYear(), m: d.getMonth() + 1 }; });
+  const [period, setPeriod] = useState({ kind: 'month', y: ty, m: tm });
+  const monthLabel = (y, m) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' }).format(new Date(y, m - 1, 15));
+  const periodLabel = period.kind === 'month' ? monthLabel(period.y, period.m) : `${period.y}${period.y === ty ? ` · ${t('yearToDate')}` : ''}`;
+  const units = c.all.filter(c.inScope).map((u) => c.unitFigures(u, period));
+  const one = scope.unit !== 'all' ? units[0] : null;
 
   return (
     <Page title={t('teamsPerformance')}>
       <ScopePicker />
-      <span className="muted">{label} · {t('last30Days')}</span>
+      <div className="card scope-bar">
+        <div className="segmented" role="group" aria-label={t('period')}>
+          <button className={period.kind === 'month' ? 'on' : ''} aria-pressed={period.kind === 'month'} onClick={() => setPeriod({ kind: 'month', y: ty, m: tm })}>{t('perMonth')}</button>
+          <button className={period.kind === 'year' ? 'on' : ''} aria-pressed={period.kind === 'year'} onClick={() => setPeriod({ kind: 'year', y: ty })}>{t('perYear')}</button>
+        </div>
+        {period.kind === 'month' ? (
+          <select className="select" value={`${period.y}-${period.m}`} onChange={(e) => { const [y, m] = e.target.value.split('-').map(Number); setPeriod({ kind: 'month', y, m }); }} aria-label={t('month')}>
+            {months.map(({ y, m }) => <option key={`${y}-${m}`} value={`${y}-${m}`}>{monthLabel(y, m)}</option>)}
+          </select>
+        ) : (
+          <select className="select" value={period.y} onChange={(e) => setPeriod({ kind: 'year', y: Number(e.target.value) })} aria-label={t('year')}>
+            {years.map((y) => <option key={y} value={y}>{y}</option>)}
+          </select>
+        )}
+      </div>
+      <span className="muted">{label} · {periodLabel}</span>
 
       {!one && (
         <div className="card">
           <div className="card-head"><div className="stack xs"><h2>{t('unitsWord')}</h2><span className="small muted">{t('clickUnitForReps')}</span></div></div>
           <div className="table-wrap">
             <table className="table responsive">
-              <thead><tr><th>{t('unit')}</th><th>{t('directManager')}</th><th>{t('coordinatorWord')}</th><th>{t('salesReps')}</th><th>{t('month')}</th><th>{t('successShort')}</th><th>{t('totalSales')}</th><th style={{ width: 150 }}>{t('targetAchieved')}</th></tr></thead>
+              <thead><tr><th>{t('unit')}</th><th>{t('directManager')}</th><th>{t('coordinatorWord')}</th><th>{t('salesReps')}</th><th>{t('visitsWord')}</th><th>{t('successShort')}</th><th>{t('totalSales')}</th><th style={{ width: 150 }}>{t('targetAchieved')}</th></tr></thead>
               <tbody>
-                {c.units.map((u) => (
+                {units.map((u) => (
                   <tr key={u.id} className="click" onClick={() => setScope({ branch: u.branch, unit: u.id })}>
                     <td><strong>{L(u.name)}</strong><div className="small muted">{u.code} · {L(branchName(u.branch))}</div></td>
                     <td data-hide-sm>{u.manager ? L(u.manager.name) : <Badge tone="orange">{t('notAssigned')}</Badge>}</td>
@@ -56,12 +79,11 @@ export default function GeneralTeams() {
             <div className="card-head"><h2>{t('salesReps')}</h2></div>
             <div className="table-wrap">
               <table className="table responsive">
-                <thead><tr><th>{t('salesRep')}</th><th>{t('thisWeek')}</th><th>{t('month')}</th><th>{t('successShort')}</th><th>{t('purchaseOrders')}</th><th>{t('totalSales')}</th><th style={{ width: 150 }}>{t('targetAchieved')}</th></tr></thead>
+                <thead><tr><th>{t('salesRep')}</th><th>{t('visitsWord')}</th><th>{t('successShort')}</th><th>{t('purchaseOrders')}</th><th>{t('totalSales')}</th><th style={{ width: 150 }}>{t('targetAchieved')}</th></tr></thead>
                 <tbody>
                   {[...one.reps].sort((a, b) => b.stats.target - a.stats.target).map((r) => (
                     <tr key={r.id}>
                       <td><div className="row" style={{ gap: 10 }}><Avatar text={L(r.initials)} photo={r.live ? photoOf(r.id) : null} size="sm" /><strong>{L(r.name)}</strong></div></td>
-                      <td className="num" data-hide-sm>{r.stats.visitsWeek}</td>
                       <td className="num" data-hide-sm>{r.stats.visitsMonth}</td>
                       <td className="num" data-hide-sm>{r.stats.success}%</td>
                       <td className="num" data-hide-sm>{r.stats.pos}</td>

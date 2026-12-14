@@ -7,7 +7,6 @@ import { BRANCHES } from './gm.js';
 const b = (en, ar) => ({ en, ar });
 
 export const GM_COMMISSION_RATE = 0.0025; // 0.25% of company sales from purchase orders
-export const GM_HISTORY = [52400, 58900, 49800, 61200, 66700]; // last 5 months, EGP
 export const LIVE_UNIT = 'u1';
 
 const HOSPITALS = {
@@ -67,47 +66,89 @@ function isoOffset(todayIso, days) {
   return d.toISOString().slice(0, 10);
 }
 
-/** Made-up figures for one rep in a non-live unit. */
-export function synthRep(person, unit, todayIso) {
+const CONTACTS = ['Dr. Hany Abdelrahman', 'Dr. Salma Refaat', 'Eng. Mona Fathy', 'Dr. Tarek Selim', 'Dr. Nermeen Adel', 'Eng. Karim Samy', 'Dr. Walid Gamal', 'Dr. Rasha Hosny'];
+const PURPOSE_KEYS = ['demo', 'followup', 'samples', 'newcontact', 'quotation'];
+const NEXTS = [
+  b('Send the updated quotation and follow up by phone.', 'إرسال عرض السعر المحدث والمتابعة هاتفياً.'),
+  b('Book a product demo with the department head.', 'تحديد موعد لعرض المنتج على رئيس القسم.'),
+  b('Visit purchasing to check the PO status.', 'زيارة المشتريات لمتابعة حالة أمر الشراء.'),
+  b('Bring samples for the nursing team trial.', 'إحضار عينات لتجربة فريق التمريض.'),
+  b('Meet the new head of ICU.', 'مقابلة رئيس العناية المركزة الجديد.'),
+];
+const MGR_COMMENTS = [
+  b('Good visit. Push for the PO before month end.', 'زيارة جيدة. حاول الحصول على أمر الشراء قبل نهاية الشهر.'),
+  b('Ask about their budget for next quarter.', 'اسأل عن ميزانيتهم للربع القادم.'),
+  b('Please add the decision maker to the contacts.', 'أضف صاحب القرار إلى جهات الاتصال من فضلك.'),
+  b('Try a better price on the next proposal.', 'حاول تقديم سعر أفضل في العرض القادم.'),
+];
+
+export const ymKey = (y, m) => `${y}-${String(m).padStart(2, '0')}`;
+const daysIn = (y, m) => new Date(y, m, 0).getDate();
+
+/** The years the portal can look back on: this year and the two before it. */
+export function yearsFor(todayIso) {
+  const y = Number(todayIso.slice(0, 4));
+  return [y, y - 1, y - 2];
+}
+
+/** Steady made-up visit numbers for one rep in one month. */
+export function synthMonth(unitId, repId, y, m) {
+  const r = rng(`${unitId}:${repId}:${ymKey(y, m)}`);
+  const visits = between(r, 30, 56);
+  const qualified = Math.round(visits * (0.6 + r() * 0.25));
+  return { visits, qualified, lost: visits - qualified };
+}
+
+/** Made-up history for one rep: purchase orders for three years, recent visit reports, a monthly target. */
+export function synthRep(person, unit, todayIso, { posBefore, managerName, coordName } = {}) {
   const r = rng(`${unit.id}:${person.id}`);
   const monthlyTarget = pick(r, [350000, 400000, 450000, 500000]);
-  const visitsMonth = between(r, 28, 56);
-  const qualified = Math.round(visitsMonth * (0.6 + r() * 0.25));
-  const lost = visitsMonth - qualified;
-  const weekly = [0, 1, 2, 3].map(() => Math.max(5, Math.round(visitsMonth / 4 + (r() - 0.5) * 5)));
   const hospitals = HOSPITALS[unit.branch] || HOSPITALS.cairo;
+  const [ty, tm, td] = todayIso.split('-').map(Number);
   const pos = [];
-  const n = between(r, 1, 4);
-  for (let i = 0; i < n; i++) {
-    pos.push({
-      id: `po-${unit.id}-${person.id}-${i}`,
-      poNumber: `PO-${String(hash(`${unit.id}${person.id}${i}`) % 9000 + 1000)}`,
-      rep: person.id, unit: unit.id, branch: unit.branch,
-      hospital: pick(r, hospitals), title: pick(r, ITEMS),
-      value: pick(r, [45000, 60000, 85000, 95000, 120000, 150000, 180000, 210000]),
-      date: isoOffset(todayIso, -between(r, 1, 29)),
-    });
+  for (let y = ty - 2; y <= ty; y++) {
+    for (let m = 1; m <= (y === ty ? tm : 12); m++) {
+      const pr = rng(`po:${unit.id}:${person.id}:${ymKey(y, m)}`);
+      const n = between(pr, 1, 3);
+      for (let i = 0; i < n; i++) {
+        const day = between(pr, 1, daysIn(y, m));
+        const date = `${ymKey(y, m)}-${String(day).padStart(2, '0')}`;
+        if (date > todayIso) continue; // this month: only the orders already received
+        if (posBefore && date >= posBefore) continue;
+        pos.push({
+          id: `po-${unit.id}-${person.id}-${ymKey(y, m)}-${i}`,
+          poNumber: `PO-${y}-${String(hash(`${unit.id}${person.id}${y}${m}${i}`) % 9000 + 1000)}`,
+          rep: person.id, unit: unit.id, branch: unit.branch,
+          hospital: pick(pr, hospitals), title: pick(pr, ITEMS),
+          value: pick(pr, [45000, 60000, 85000, 95000, 120000, 150000, 180000, 210000]),
+          date,
+        });
+      }
+    }
   }
-  const sales = pos.reduce((a, p) => a + p.value, 0);
   const reports = [];
-  const nr = between(r, 3, 5);
+  const nr = between(r, 8, 12);
+  let back = 0;
   for (let i = 0; i < nr; i++) {
-    const status = i === 0 && r() < 0.5 ? 'awaiting' : r() < qualified / visitsMonth ? 'qualified' : 'lost';
+    const status = i === 0 && r() < 0.5 ? 'awaiting' : r() < 0.75 ? 'qualified' : 'lost';
+    const comments = [];
+    if (status !== 'awaiting' && managerName && r() < 0.55) {
+      comments.push({ id: `cm-${unit.id}-${person.id}-${i}`, by: 'manager', role: 'manager', name: managerName, at: isoOffset(todayIso, -back), text: pick(r, MGR_COMMENTS) });
+    }
+    if (coordName && r() < 0.2) {
+      comments.push({ id: `cc-${unit.id}-${person.id}-${i}`, by: 'coord', role: 'coord', name: coordName, at: isoOffset(todayIso, -back), text: b('Updated the hospital contacts after this visit.', 'تم تحديث جهات اتصال المستشفى بعد هذه الزيارة.') });
+    }
     reports.push({
       id: `rp-${unit.id}-${person.id}-${i}`, rep: person.id, unit: unit.id, branch: unit.branch,
-      hospital: pick(r, hospitals), date: isoOffset(todayIso, -i * between(r, 1, 3)), time: `${between(r, 9, 15)}:${pick(r, ['05', '20', '35', '50'])}`,
-      status, gps: r() > 0.08, notes: pick(r, NOTES),
+      hospital: pick(r, hospitals), date: isoOffset(todayIso, -back), time: `${between(r, 9, 15)}:${pick(r, ['05', '20', '35', '50'])}`,
+      status, gps: r() > 0.08, notes: pick(r, NOTES), contact: pick(r, CONTACTS),
+      phone: `01${between(r, 0, 2)}${between(r, 0, 9)} 555 0${between(r, 100, 199)}`,
+      purpose: pick(r, PURPOSE_KEYS), next: pick(r, NEXTS), comments,
     });
+    back += between(r, 1, 9);
   }
-  return {
-    stats: {
-      visitsMonth, visitsWeek: weekly[3], qualified, lost, weekly,
-      success: Math.round((qualified / visitsMonth) * 100),
-      sales, monthlyTarget, target: Math.round((sales / monthlyTarget) * 100), pos: pos.length,
-      pending: between(r, 0, 4),
-    },
-    pos, reports,
-  };
+  const weekly = [0, 1, 2, 3].map(() => between(r, 7, 14));
+  return { monthlyTarget, pos, reports, weekly, pending: between(r, 0, 4) };
 }
 
 export const branchName = (id) => BRANCHES.find((x) => x.id === id)?.name || b(id, id);

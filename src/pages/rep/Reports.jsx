@@ -26,7 +26,7 @@ export function ReportCard({ r, showRep, onClick, selected, children, manager })
       {r.next && L(r.next) && <p className="small"><span className="muted">{t('nextStep')}:</span> {L(r.next)}</p>}
       {r.comments.map((c) => (
         <div key={c.id} className={`comment ${c.by === 'coord' ? 'mine' : ''}`}>
-          <span className="who">{L(c.name) || personName(c.by)} · {c.by === 'coord' ? t('coordinatorLabel') : t('managerLabel')} · {relDay(c.at)}</span>
+          <span className="who">{L(c.name) || personName(c.by)} · {c.by === 'coord' ? t('coordinatorLabel') : c.by === 'general' ? t('generalManager') : t('managerLabel')} · {relDay(c.at)}</span>
           <span>{L(c.text)}</span>
         </div>
       ))}

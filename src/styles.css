@@ -561,3 +561,21 @@ html[lang='ar'] .gm-table th { letter-spacing: 0; }
 .split-bar .q { background: var(--green); }
 .split-bar .l { background: #c9d3e0; }
 @media (max-width: 900px) { .branch-grid { grid-template-columns: minmax(0, 1fr); } .scope-bar .select { width: 100%; } }
+
+/* PO document preview (General manager portal) */
+.po-paper { background: #fff; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(10, 23, 48, 0.08); padding: 28px; display: flex; flex-direction: column; gap: 18px; font-size: 13px; color: #111; text-align: left; }
+.po-paper-head { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #111; padding-bottom: 12px; }
+.po-paper-head > div { display: flex; flex-direction: column; gap: 2px; }
+.po-paper-title { font: 700 18px 'Poppins', sans-serif; letter-spacing: 0.04em; }
+.po-paper table { width: 100%; border-collapse: collapse; }
+.po-paper th, .po-paper td { padding: 8px 10px; border: 1px solid #d5dbe3; text-align: left; }
+.po-paper th { background: #f4f6f9; font-weight: 600; width: 34%; }
+.po-lines th { width: auto; }
+.po-lines tfoot th { background: #eef1f5; }
+.po-sign { display: flex; justify-content: space-between; gap: 24px; padding-top: 28px; }
+.po-sign span { flex: 1; border-top: 1px solid #111; padding-top: 6px; color: #444; }
+@media print {
+  body.printing-po * { visibility: hidden !important; }
+  body.printing-po .po-paper, body.printing-po .po-paper * { visibility: visible !important; }
+  body.printing-po .po-paper { position: fixed; inset: 0; border: 0; box-shadow: none; margin: 0; padding: 32px; }
+}
