@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, ArrowLeft, Smartphone, Monitor } from 'lucide-react';
+import { ArrowRight, ArrowLeft, Smartphone, Monitor, Mail, Phone } from 'lucide-react';
 import { useStore } from '../store.jsx';
 import { Avatar, BrandMark, LangToggle, ZapwardsFooter } from '../components/ui.jsx';
 import TrialForm from '../components/TrialForm.jsx';
@@ -56,6 +56,11 @@ export default function Landing() {
           <button className="btn ghost sm" onClick={() => actions.reset()}>{t('resetDemo')}</button>
         </div>
         <TrialForm />
+      </div>
+      <div className="landing-contact">
+        <span className="landing-contact-title">{t('contactUs')}</span>
+        <a href="mailto:fatmaelkhouly@zapwards.com" dir="ltr"><Mail size={16} aria-hidden="true" />fatmaelkhouly@zapwards.com</a>
+        <a href="https://wa.me/201108141289" target="_blank" rel="noreferrer"><Phone size={16} aria-hidden="true" /><span dir="ltr">0110 814 1289</span><span className="muted">· {t('callOrWhatsapp')}</span></a>
       </div>
       <div className="landing-foot">{t('landingFoot')}<ZapwardsFooter /></div>
     </div>

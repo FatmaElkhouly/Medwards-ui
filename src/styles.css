@@ -532,8 +532,16 @@ html[lang='ar'] .gm-table th { letter-spacing: 0; }
 .trial-grid textarea { height: auto; min-height: 88px; padding-top: 10px; resize: vertical; }
 .trial-actions { display: flex; justify-content: flex-end; }
 .trial-actions .btn { gap: 8px; min-width: 180px; }
-.trial-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.trial-hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; pointer-events: none; }
 .trial-ok { color: var(--green); }
 .trial[aria-live] { align-items: center; text-align: center; }
 @media (max-width: 640px) { .trial { padding: 20px; } .trial-grid { grid-template-columns: minmax(0, 1fr); } .trial-actions .btn { width: 100%; } }
 @media (max-width: 480px) { .landing-top { flex-wrap: wrap; } .landing-top > .row { margin-inline-start: auto; } }
+
+/* Contact details at the bottom of the demo page */
+.landing-contact { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 24px; padding: 18px 16px; margin: 0 16px; border-top: 1px solid var(--line); font-size: 14px; }
+.landing-contact-title { font-weight: 700; color: var(--ink); }
+.landing-contact a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.landing-contact a:hover { color: var(--brand-deep); }
+.landing-contact a svg { color: var(--brand); flex: none; }
+.landing-contact a .muted { font-weight: 400; }

@@ -114,6 +114,8 @@ const S = {
   trialThanksTitle: ['Thank you — we got your request', 'شكرًا لك — وصلنا طلبك'],
   trialThanksBody: ['Our sales team will contact you soon with your quotation.', 'سيتواصل معك فريق المبيعات قريبًا بعرض السعر.'],
   trialAnother: ['Send another request', 'إرسال طلب آخر'],
+  contactUs: ['Contact us', 'تواصل معنا'],
+  callOrWhatsapp: ['Call or WhatsApp', 'اتصال أو واتساب'],
   landingFoot: ['MedWards by Zapwards · All hospitals, people and figures in this demo are fictional.', 'MedWards من Zapwards · جميع المستشفيات والأشخاص والأرقام في هذا العرض خيالية.'],
 
   // Navigation
